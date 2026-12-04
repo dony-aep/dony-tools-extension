@@ -568,6 +568,53 @@ function getTwixtorInfo() {
     }
 }
 
+/** Named groups sit outside Layer.numProperties, which only counts indexed groups. */
+var EXPRESSION_GROUPS = [
+    "ADBE Transform Group", "ADBE Text Properties", "ADBE Root Vectors Group",
+    "ADBE Audio Group", "ADBE Time Remapping", "ADBE Layer Styles", "ADBE Layer Overrides",
+    "ADBE Material Options Group", "ADBE Camera Options Group", "ADBE Light Options Group"
+];
+
+function twixtorHasFrames(layer) {
+    return !(layer instanceof CameraLayer || layer instanceof LightLayer || layer.nullLayer || layer.adjustmentLayer);
+}
+
+/** Precomposing replaces a layer in this comp. Record direct references that would change. */
+function collectExpressionTargets(property, comp, targets) {
+    if (!property) return;
+    if (property.propertyType === PropertyType.PROPERTY) {
+        if (!property.canSetExpression || !property.expressionEnabled) return;
+        var expression = property.expression;
+        var references = /\bthisComp\s*\.\s*layer\s*\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|(\d+))\s*\)/g;
+        var match;
+        while ((match = references.exec(expression)) !== null) {
+            if (match[3]) {
+                targets[Number(match[3])] = true;
+            } else {
+                var name = (match[1] !== undefined ? match[1] : match[2]).replace(/\\(['"\\])/g, "$1");
+                var target = comp.layer(name);
+                if (target) targets[target.index] = true;
+            }
+        }
+        return;
+    }
+    for (var p = 1; p <= property.numProperties; p++) {
+        collectExpressionTargets(property.property(p), comp, targets);
+    }
+}
+
+function findExpressionTargets(comp) {
+    var targets = {};
+    for (var i = 1; i <= comp.numLayers; i++) {
+        var layer = comp.layer(i);
+        collectExpressionTargets(layer, comp, targets);
+        for (var g = 0; g < EXPRESSION_GROUPS.length; g++) {
+            collectExpressionTargets(layer.property(EXPRESSION_GROUPS[g]), comp, targets);
+        }
+    }
+    return targets;
+}
+
 // Función para precomponer y aplicar Twixtor Pro
 function precomposeAndApplyTwixtor(settingsObj) {
     var undoStarted = false;
@@ -589,12 +636,37 @@ function precomposeAndApplyTwixtor(settingsObj) {
 
     if (activeItem && activeItem instanceof CompItem && activeItem.selectedLayers.length > 0) {
         var selectedLayers = activeItem.selectedLayers;
-        
-        if (!batchMode) {
+        // The host checks the live selection even if the panel saw something different.
+        var requested = batchMode ? selectedLayers : [selectedLayers[0]];
+        var eligible = [];
+        var withoutFrames = 0;
+        for (var i = 0; i < requested.length; i++) {
+            if (twixtorHasFrames(requested[i])) eligible.push(requested[i]);
+            else withoutFrames++;
+        }
+        if (withoutFrames) {
+            var label = withoutFrames === 1 ? "1 layer without frames" : withoutFrames + " layers without frames";
+            report("warning", "Twixtor skipped " + label + ".");
+        }
+        if (eligible.length === 0) return "error";
+
+        var targets = findExpressionTargets(activeItem);
+        var layerIndices = [];
+        var referenced = [];
+        for (var e = 0; e < eligible.length; e++) {
+            var layer = eligible[e];
+            if (targets[layer.index]) referenced.push(layer.name);
+            else layerIndices.push({ index: layer.index, name: layer.name });
+        }
+        if (referenced.length) {
+            report("warning", "Twixtor skipped layers referenced by expressions: " + referenced.join(", ") + ".");
+        }
+        if (layerIndices.length === 0) return "error";
+
+        if (layerIndices.length === 1) {
             // Single layer mode — original behavior
-            var selectedLayer = selectedLayers[0];
-            var originalLayerName = selectedLayer.name;
-            var selectedLayerIndex = selectedLayer.index;
+            var originalLayerName = layerIndices[0].name;
+            var selectedLayerIndex = layerIndices[0].index;
             
             app.beginUndoGroup("Precompose and Apply Twixtor Pro");
             undoStarted = true;
@@ -651,12 +723,7 @@ function precomposeAndApplyTwixtor(settingsObj) {
                 undoStarted = false;
             }
         } else {
-            // Batch mode — apply to all selected layers
-            // Collect layer indices in reverse order (highest first) to avoid index shifting
-            var layerIndices = [];
-            for (var i = 0; i < selectedLayers.length; i++) {
-                layerIndices.push({ index: selectedLayers[i].index, name: selectedLayers[i].name });
-            }
+            // Process higher indices first so they cannot shift the remaining targets.
             layerIndices.sort(function(a, b) { return b.index - a.index; });
 
             app.beginUndoGroup("Batch Precompose and Apply Twixtor Pro");
@@ -740,6 +807,12 @@ function moveAnchorPoint(position, offsetX, offsetY) {
         return "invalid_offset";
     }
     
+    var handle = ANCHOR_HANDLES[position];
+    if (!handle) {
+        report("warning", "Unknown anchor position: " + position);
+        return "error";
+    }
+
     var activeItem = app.project.activeItem;
 
     if (activeItem && activeItem instanceof CompItem && activeItem.selectedLayers.length > 0) {
@@ -748,162 +821,55 @@ function moveAnchorPoint(position, offsetX, offsetY) {
 
         try {
             var selectedLayers = activeItem.selectedLayers;
-            var bounds = calculateLayersBounds(selectedLayers);
+            var time = activeItem.time;
+            // Several layers share one box in comp space; a single layer uses its own rect.
+            var box = selectedLayers.length > 1 ? calculateLayersBounds(selectedLayers, time) : null;
+            var skipped = 0;
 
-            // Aplicar el movimiento a cada capa seleccionada
             for (var i = 0; i < selectedLayers.length; i++) {
                 var layer = selectedLayers[i];
-                
-                // Obtener las propiedades actuales de la capa
                 var originalAnchor = layer.anchorPoint.value;
+                var target;
+
+                // A positive Y offset moves the anchor up. With several layers the offset is in
+                // comp pixels, like the box it moves along.
+                if (box) {
+                    target = compToLayerPlane(
+                        layerToCompMatrix(layer, time),
+                        box.left + box.width * handle[0] + offsetX,
+                        box.top + box.height * handle[1] - offsetY,
+                        originalAnchor[2] || 0
+                    );
+                    if (!target) {
+                        skipped++;
+                        continue;
+                    }
+                } else {
+                    var rect = layer.sourceRectAtTime(time, false);
+                    target = [
+                        rect.left + rect.width * handle[0] + offsetX,
+                        rect.top + rect.height * handle[1] - offsetY
+                    ];
+                }
+
+                // Moving the anchor by d in layer space shifts the content by -L*d in the
+                // parent's space (L = scale, rotation and orientation), so the position moves
+                // by +L*d to keep the layer still on screen.
+                var linear = layerMatrix(layer, time);
+                var dx = target[0] - originalAnchor[0];
+                var dy = target[1] - originalAnchor[1];
                 var originalPosition = layer.position.value;
-                var originalScale = layer.scale.value;
-                var originalRotation = 0;
-                
-                // Obtener la rotación si existe
-                if (layer.rotation) {
-                    originalRotation = layer.rotation.value;
-                } else if (layer.transform.rotation) {
-                    originalRotation = layer.transform.rotation.value;
-                }
-                
-                // Obtener el rectángulo de origen en el tiempo actual
-                var rect = layer.sourceRectAtTime(activeItem.time, false);
-                var width = rect.width;
-                var height = rect.height;
-                var left = rect.left;
-                var top = rect.top;
-
-                // Calcular el nuevo punto de anclaje basado en la posición solicitada
-                var newX = originalAnchor[0];
-                var newY = originalAnchor[1];
-
-                // Si hay múltiples capas seleccionadas, usar los bounds globales
-                if (selectedLayers.length > 1) {
-                    switch (position) {
-                        case "topLeft":
-                            newX = bounds.left;
-                            newY = bounds.top;
-                            break;
-                        case "top":
-                            newX = bounds.left + bounds.width / 2;
-                            newY = bounds.top;
-                            break;
-                        case "topRight":
-                            newX = bounds.left + bounds.width;
-                            newY = bounds.top;
-                            break;
-                        case "left":
-                            newX = bounds.left;
-                            newY = bounds.top + bounds.height / 2;
-                            break;
-                        case "center":
-                            newX = bounds.left + bounds.width / 2;
-                            newY = bounds.top + bounds.height / 2;
-                            break;
-                        case "right":
-                            newX = bounds.left + bounds.width;
-                            newY = bounds.top + bounds.height / 2;
-                            break;
-                        case "bottomLeft":
-                            newX = bounds.left;
-                            newY = bounds.top + bounds.height;
-                            break;
-                        case "bottom":
-                            newX = bounds.left + bounds.width / 2;
-                            newY = bounds.top + bounds.height;
-                            break;
-                        case "bottomRight":
-                            newX = bounds.left + bounds.width;
-                            newY = bounds.top + bounds.height;
-                            break;
-                    }
-                } else {
-                    // Comportamiento para una sola capa
-                    switch (position) {
-                        case "topLeft":
-                            newX = left;
-                            newY = top;
-                            break;
-                        case "top":
-                            newX = left + width / 2;
-                            newY = top;
-                            break;
-                        case "topRight":
-                            newX = left + width;
-                            newY = top;
-                            break;
-                        case "left":
-                            newX = left;
-                            newY = top + height / 2;
-                            break;
-                        case "center":
-                            newX = left + width / 2;
-                            newY = top + height / 2;
-                            break;
-                        case "right":
-                            newX = left + width;
-                            newY = top + height / 2;
-                            break;
-                        case "bottomLeft":
-                            newX = left;
-                            newY = top + height;
-                            break;
-                        case "bottom":
-                            newX = left + width / 2;
-                            newY = top + height;
-                            break;
-                        case "bottomRight":
-                            newX = left + width;
-                            newY = top + height;
-                            break;
-                    }
-                }
-
-                // Aplicar offsets (con el eje Y invertido)
-                newX += offsetX; // X positivo -> derecha, X negativo -> izquierda
-                newY += -offsetY; // Y positivo -> arriba, Y negativo -> abajo (invertido)
-
-                // Calcular el cambio en el punto de anclaje
-                var deltaX = newX - originalAnchor[0];
-                var deltaY = newY - originalAnchor[1];
-                
-                // Calcular la nueva posición compensando el cambio de ancla
-                // Teniendo en cuenta la escala y rotación de la capa
-                var scaleFactorX = originalScale[0] / 100;
-                var scaleFactorY = originalScale[1] / 100;
-                
-                // Convertir rotación a radianes
-                var rotationRadians = degreesToRadians(originalRotation);
-                
-                // Calcular el desplazamiento compensando escala y rotación
-                var compensatedDeltaX, compensatedDeltaY;
-                
-                if (Math.abs(originalRotation) < 0.001) {
-                    // Sin rotación, solo aplicar escala
-                    compensatedDeltaX = deltaX * scaleFactorX;
-                    compensatedDeltaY = deltaY * scaleFactorY;
-                } else {
-                    // Con rotación, aplicar transformación completa
-                    var scaledDeltaX = deltaX * scaleFactorX;
-                    var scaledDeltaY = deltaY * scaleFactorY;
-                    
-                    compensatedDeltaX = scaledDeltaX * Math.cos(rotationRadians) - scaledDeltaY * Math.sin(rotationRadians);
-                    compensatedDeltaY = scaledDeltaX * Math.sin(rotationRadians) + scaledDeltaY * Math.cos(rotationRadians);
-                }
-                
-                // Calcular la nueva posición
-                var newPosition = [
-                    originalPosition[0] + compensatedDeltaX,
-                    originalPosition[1] + compensatedDeltaY,
-                    originalPosition[2] || 0
-                ];
-                
-                // Aplicar los cambios
-                layer.anchorPoint.setValue([newX, newY]);
-                layer.position.setValue(newPosition);
+                layer.anchorPoint.setValue(originalAnchor.length > 2 ? [target[0], target[1], originalAnchor[2]] : target);
+                layer.position.setValue([
+                    originalPosition[0] + linear[0] * dx + linear[1] * dy,
+                    originalPosition[1] + linear[4] * dx + linear[5] * dy,
+                    (originalPosition[2] || 0) + linear[8] * dx + linear[9] * dy
+                ]);
             }
-            
+
+            if (skipped > 0) {
+                report("warning", skipped + " layer(s) seen edge-on or at zero scale kept their anchor point.");
+            }
             return "success";
         } catch (e) {
             report("error", "Error moving anchor point: " + e.toString());
@@ -1021,8 +987,22 @@ function resetAnchorPoint() {
     }
 }
 
-// Función auxiliar para calcular los bounds globales de múltiples capas
-function calculateLayersBounds(layers) {
+// Handle positions as fractions of the box width and height.
+var ANCHOR_HANDLES = {
+    topLeft: [0, 0], top: [0.5, 0], topRight: [1, 0],
+    left: [0, 0.5], center: [0.5, 0.5], right: [1, 0.5],
+    bottomLeft: [0, 1], bottom: [0.5, 1], bottomRight: [1, 1]
+};
+
+/**
+ * Union of the layers' source rects at `time`, in comp coordinates.
+ *
+ * Built from the transform values instead of toComp(): reading toComp() from a script means
+ * adding a temporary expression to the project and removing it again. 3D layers are
+ * projected without the camera, so the box is exact only for 2D layers and for 3D layers
+ * facing a default camera.
+ */
+function calculateLayersBounds(layers, time) {
     var bounds = {
         left: Number.POSITIVE_INFINITY,
         top: Number.POSITIVE_INFINITY,
@@ -1031,21 +1011,183 @@ function calculateLayersBounds(layers) {
         width: 0,
         height: 0
     };
-    
+
     for (var i = 0; i < layers.length; i++) {
-        var layer = layers[i];
-        var rect = layer.sourceRectAtTime(0, false);
-        
-        bounds.left = Math.min(bounds.left, rect.left);
-        bounds.top = Math.min(bounds.top, rect.top);
-        bounds.right = Math.max(bounds.right, rect.left + rect.width);
-        bounds.bottom = Math.max(bounds.bottom, rect.top + rect.height);
+        var rect = layers[i].sourceRectAtTime(time, false);
+        var m = layerToCompMatrix(layers[i], time);
+        var xs = [rect.left, rect.left + rect.width];
+        var ys = [rect.top, rect.top + rect.height];
+        for (var cx = 0; cx < 2; cx++) {
+            for (var cy = 0; cy < 2; cy++) {
+                var x = m[0] * xs[cx] + m[1] * ys[cy] + m[3];
+                var y = m[4] * xs[cx] + m[5] * ys[cy] + m[7];
+                bounds.left = Math.min(bounds.left, x);
+                bounds.top = Math.min(bounds.top, y);
+                bounds.right = Math.max(bounds.right, x);
+                bounds.bottom = Math.max(bounds.bottom, y);
+            }
+        }
     }
-    
+
     bounds.width = bounds.right - bounds.left;
     bounds.height = bounds.bottom - bounds.top;
-    
+
     return bounds;
+}
+
+// Affine transforms are 3x4 row-major arrays: [a b c tx, d e f ty, g h i tz].
+function affineMultiply(m, n) {
+    var r = [];
+    for (var row = 0; row < 3; row++) {
+        for (var col = 0; col < 4; col++) {
+            var v = m[row * 4] * n[col] + m[row * 4 + 1] * n[4 + col] + m[row * 4 + 2] * n[8 + col];
+            r.push(col === 3 ? v + m[row * 4 + 3] : v);
+        }
+    }
+    return r;
+}
+
+function rotationAffine(axis, degrees) {
+    var c = Math.cos(degreesToRadians(degrees));
+    var s = Math.sin(degreesToRadians(degrees));
+    if (axis === "x") return [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0];
+    if (axis === "y") return [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0];
+    return [c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0];
+}
+
+/**
+ * Layer space to parent space at `time`. After Effects applies, in this order: anchor,
+ * scale, rotation Z, Y and X, orientation Z, Y and X, then position.
+ */
+function layerMatrix(layer, time) {
+    var tr = layer.transform;
+    // Not `instanceof AVLayer`: text and shape layers fail that test in ExtendScript.
+    var av = !(layer instanceof CameraLayer || layer instanceof LightLayer);
+    // Cameras and lights have no scale, and their "ADBE Anchor Point" is the point of interest.
+    var a = av ? tr.property("ADBE Anchor Point").valueAtTime(time, false) : [0, 0, 0];
+    var s = av ? tr.property("ADBE Scale").valueAtTime(time, false) : [100, 100, 100];
+    var p = tr.property("ADBE Position").valueAtTime(time, false);
+
+    var m = [1, 0, 0, -a[0], 0, 1, 0, -a[1], 0, 0, 1, -(a[2] || 0)];
+    m = affineMultiply([s[0] / 100, 0, 0, 0, 0, s[1] / 100, 0, 0, 0, 0, (s.length > 2 ? s[2] : 100) / 100, 0], m);
+    m = affineMultiply(rotationAffine("z", tr.property("ADBE Rotate Z").valueAtTime(time, false)), m);
+    if (!av || layer.threeDLayer) {
+        var o = tr.property("ADBE Orientation").valueAtTime(time, false);
+        m = affineMultiply(rotationAffine("y", tr.property("ADBE Rotate Y").valueAtTime(time, false)), m);
+        m = affineMultiply(rotationAffine("x", tr.property("ADBE Rotate X").valueAtTime(time, false)), m);
+        m = affineMultiply(rotationAffine("z", o[2]), m);
+        m = affineMultiply(rotationAffine("y", o[1]), m);
+        m = affineMultiply(rotationAffine("x", o[0]), m);
+    }
+    m[3] += p[0];
+    m[7] += p[1];
+    m[11] += p[2] || 0;
+    return m;
+}
+
+function layerToCompMatrix(layer, time) {
+    var m = layerMatrix(layer, time);
+    for (var parent = layer.parent; parent; parent = parent.parent) {
+        m = affineMultiply(layerMatrix(parent, time), m);
+    }
+    return m;
+}
+
+/**
+ * The layer-space point at depth z that lands on comp point (x, y), or null when the layer is
+ * edge-on or scaled to zero and no such single point exists.
+ */
+function compToLayerPlane(m, x, y, z) {
+    var det = m[0] * m[5] - m[1] * m[4];
+    if (Math.abs(det) < 1e-9) return null;
+    var rx = x - m[3] - m[2] * z;
+    var ry = y - m[7] - m[6] * z;
+    return [(rx * m[5] - m[1] * ry) / det, (m[0] * ry - m[4] * rx) / det];
+}
+
+/**
+ * What the panel's tools would act on right now: the active comp and its selected layers.
+ *
+ * Read-only on purpose. It runs whenever the pointer enters the panel, so it opens no undo
+ * group, creates nothing and reads each property once. Every field is optional on the
+ * panel side: a failure here must leave the tools working as if nothing were known.
+ */
+function getContext() {
+    // An empty answer means "unknown" to the panel, which then blocks nothing. A partial
+    // answer would read as "no comp, no layers" and disable the tools.
+    try {
+        return readContext();
+    } catch (e) {
+        return "";
+    }
+}
+
+function readContext() {
+    var out = { comp: null, layers: 0 };
+    var item = app.project ? app.project.activeItem : null;
+    if (!item || !(item instanceof CompItem)) return JSON.stringify(out);
+
+    out.comp = { name: item.name, width: item.width, height: item.height, fps: item.frameRate };
+    var selected = item.selectedLayers;
+    out.layers = selected.length;
+    out.layersWithFrames = 0;
+    for (var i = 0; i < selected.length; i++) {
+        if (twixtorHasFrames(selected[i])) out.layersWithFrames++;
+    }
+    if (selected.length === 0) return JSON.stringify(out);
+
+    var first = selected[0];
+    out.layer = { name: first.name, duration: first.outPoint - first.inPoint, kind: layerKind(first) };
+    try {
+        // Only footage and precomps have a frame rate worth copying into Twixtor.
+        var kind = out.layer.kind;
+        if ((kind === "footage" || kind === "precomp") && first.source.frameRate) {
+            out.layer.fps = first.source.frameRate;
+        }
+    } catch (e) {}
+
+    try {
+        // Where the anchor sits in the only selected layer, for the marker in the panel.
+        if (selected.length === 1) {
+            var rect = first.sourceRectAtTime(item.time, false);
+            if (rect.width > 0 && rect.height > 0) {
+                var anchor = first.anchorPoint.value;
+                out.anchor = {
+                    x: (anchor[0] - rect.left) / rect.width,
+                    y: (anchor[1] - rect.top) / rect.height
+                };
+            }
+        }
+    } catch (e) {
+        // Cameras, lights and nulls have no source rect worth drawing.
+    }
+    return JSON.stringify(out);
+}
+
+/** What a layer is, so the panel can name it and know which tools make sense for it. */
+function layerKind(layer) {
+    if (layer instanceof CameraLayer) return "camera";
+    if (layer instanceof LightLayer) return "light";
+    if (layer.nullLayer) return "null";
+    if (layer.adjustmentLayer) return "adjustment";
+    if (layer instanceof TextLayer) return "text";
+    if (layer instanceof ShapeLayer) return "shape";
+    var source = layer.source;
+    if (source instanceof CompItem) return "precomp";
+    if (source instanceof FootageItem && source.mainSource instanceof SolidSource) return "solid";
+    return "footage";
+}
+
+/**
+ * Pairs an action's result with the context it leaves behind, so the panel learns both
+ * from the evalScript that ran the action instead of paying for a second one. The panel
+ * calls it as withContext(ns.someAction(...)): the action runs first, as an argument.
+ */
+function withContext(result) {
+    return JSON.stringify({
+        r: (result === undefined || result === null) ? "" : String(result),
+        c: getContext()
+    });
 }
 
 // Función modificada para guardar los módulos de salida
@@ -1570,7 +1712,7 @@ function createDefaultSetup(aspectRatio) {
             compWidth = 1080;
             compHeight = 1080;
         } else if (aspectRatio === "4:3") {
-            compWidth = 1600;
+            compWidth = 1440;
             compHeight = 1080;
         } else {
             report("warning", "Aspect ratio not supported.");
@@ -1641,6 +1783,8 @@ exports.moveAnchorPoint = moveAnchorPoint;
 exports.degreesToRadians = degreesToRadians;
 exports.resetAnchorPoint = resetAnchorPoint;
 exports.calculateLayersBounds = calculateLayersBounds;
+exports.getContext = getContext;
+exports.withContext = withContext;
 exports.saveOutputModules = saveOutputModules;
 exports.loadOutputModules = loadOutputModules;
 exports.getOutputModules = getOutputModules;

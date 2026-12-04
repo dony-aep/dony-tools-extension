@@ -1,15 +1,14 @@
 /* ============================================================
-   Toggle — checkbox row. The whole row is the hit target.
+   Toggle — a switch row. The whole row is the hit target.
+   On reads as the inverted key, off as a recessed track: state by
+   luminance, never hue.
    ============================================================ */
 
 .toggle {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
-  min-height: var(--control-h);
-  padding: 0 var(--s-1);
-  margin: 0 calc(var(--s-1) * -1);
-  border-radius: var(--r-1);
+  gap: var(--s-3);
+  min-height: 28px;
   font-size: var(--t-label);
   color: var(--ink);
   cursor: pointer;
@@ -20,42 +19,44 @@
   color: var(--ink-hi);
 }
 
-.box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.track {
+  position: relative;
   flex-shrink: 0;
-  width: 16px;
+  width: 28px;
   height: 16px;
-  border: 1px solid var(--control-edge);
-  border-radius: 4px;
-  background: var(--control);
-  transition: background-color var(--dur-1) var(--ease),
-              border-color var(--dur-1) var(--ease);
+  border-radius: 8px;
+  background: var(--control-press);
+  transition: background-color var(--dur-1) var(--ease);
 }
 
-/* Unchecked, the box is a faint 16px square, so hover lifts its fill rather
-   than only its edge — otherwise flat leaves it with no hover at all. */
-.toggle[data-hovered] .box {
-  background: var(--control-hover);
-  border-color: var(--control-edge-hover);
+.track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink-lo);
+  transition: transform var(--dur-2) var(--ease),
+              background-color var(--dur-1) var(--ease);
 }
 
-.toggle[data-selected] .box {
-  background: var(--select);
-  border-color: var(--select);
+.toggle[data-selected] .track {
+  background: var(--key);
 }
 
-.check {
-  opacity: 0;
-  stroke: var(--select-ink, var(--key-ink));
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-  transition: opacity var(--dur-1) var(--ease);
+.toggle[data-selected] .track::after {
+  transform: translateX(12px);
+  background: var(--key-ink);
 }
 
-.toggle[data-selected] .check {
-  opacity: 1;
+/* The ring goes on the track, the part that changes. */
+.toggle[data-focus-visible] {
+  outline: none;
+}
+
+.toggle[data-focus-visible] .track {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }

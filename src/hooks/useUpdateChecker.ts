@@ -1,15 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const GITHUB_OWNER = 'dony-aep'
 const GITHUB_REPO = 'dony-tools-extension'
 const API_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`
 
+/** `failed`: offline, rate-limited or timed out. The panel says so instead of staying silent. */
+export type UpdateStatus = 'checking' | 'current' | 'available' | 'failed'
+
 export interface UpdateInfo {
+  status: UpdateStatus
   hasUpdate: boolean
   latestVersion: string | null
   releaseUrl: string | null
-  checking: boolean
+  /** When GitHub last answered, or null if it never did this session. */
+  checkedAt: Date | null
+  /** Asks GitHub again. Ignored while a check is running. */
+  recheck: () => void
 }
+
+type Result = Omit<UpdateInfo, 'recheck'>
 
 /**
  * Compare two semver strings. Returns true if `latest` is newer than `current`.
@@ -31,23 +40,16 @@ const TIMEOUT_MS = 8000
 /**
  * The answer, kept for the whole panel session.
  *
- * This hook lives in the About tab, which App.tsx unmounts on every tab change, so without
- * the cache each visit was another request. GitHub allows 60 unauthenticated requests per
- * hour and per IP, and there is nothing to gain from spending them on a version number
- * that cannot change while the panel is open.
+ * The dock asks once when the panel loads, to show the update dot, and StrictMode mounts
+ * it twice in development. GitHub allows 60 unauthenticated requests per hour and per IP,
+ * and there is nothing to gain from spending them on a version number that cannot change
+ * while the panel is open. Only "Check again" asks a second time.
  */
-let pending: Promise<UpdateInfo> | null = null
+let pending: Promise<Result> | null = null
 
-function fetchLatest(currentVersion: string): Promise<UpdateInfo> {
-  const settled: UpdateInfo = {
-    hasUpdate: false,
-    latestVersion: null,
-    releaseUrl: null,
-    checking: false,
-  }
-
-  // A hung request would otherwise leave the tab showing "checking" for as long as the
-  // panel stays open. AbortController is Chromium 66 and the floor here is 88.
+function fetchLatest(currentVersion: string): Promise<Result> {
+  // A hung request would otherwise leave About on "checking" for as long as the panel
+  // stays open. AbortController is Chromium 66 and the floor here is 88.
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS)
 
@@ -59,35 +61,34 @@ function fetchLatest(currentVersion: string): Promise<UpdateInfo> {
       if (!res.ok) throw new Error('API ' + res.status)
       return res.json()
     })
-    .then((data: { tag_name: string; html_url: string }) => {
+    .then((data: { tag_name: string; html_url: string }): Result => {
       window.clearTimeout(timer)
+      const hasUpdate = isNewer(currentVersion, data.tag_name)
       return {
-        hasUpdate: isNewer(currentVersion, data.tag_name),
+        status: hasUpdate ? 'available' : 'current',
+        hasUpdate,
         latestVersion: data.tag_name.replace(/^v/, ''),
         releaseUrl: data.html_url,
-        checking: false,
+        checkedAt: new Date(),
       }
     })
-    .catch(() => {
-      // Offline, rate-limited or a private repo. The panel says nothing about it, and the
-      // next visit to the tab is allowed to try again.
+    .catch((): Result => {
       window.clearTimeout(timer)
+      // Not cached: the next check is allowed to try again.
       pending = null
-      return settled
+      return { status: 'failed', hasUpdate: false, latestVersion: null, releaseUrl: null, checkedAt: null }
     })
 }
 
+const CHECKING: Result = { status: 'checking', hasUpdate: false, latestVersion: null, releaseUrl: null, checkedAt: null }
+
 /**
- * Checks the latest GitHub Release and compares it against the current version.
- * Fails silently on network errors or a private repo, and never disrupts the panel.
+ * Checks the latest GitHub Release against the current version. Never throws and never
+ * interrupts the panel: a failed check is a status, shown only where the user looks for it.
  */
 export function useUpdateChecker(currentVersion: string): UpdateInfo {
-  const [state, setState] = useState<UpdateInfo>({
-    hasUpdate: false,
-    latestVersion: null,
-    releaseUrl: null,
-    checking: true,
-  })
+  const [state, setState] = useState<Result>(CHECKING)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -95,11 +96,18 @@ export function useUpdateChecker(currentVersion: string): UpdateInfo {
     pending.then((info) => {
       if (!cancelled) setState(info)
     })
-
     return () => {
       cancelled = true
     }
-  }, [currentVersion])
+  }, [currentVersion, attempt])
 
-  return state
+  const busy = state.status === 'checking'
+  const recheck = useCallback(() => {
+    if (busy) return
+    pending = null
+    setState((prev) => ({ ...prev, status: 'checking' }))
+    setAttempt((n) => n + 1)
+  }, [busy])
+
+  return { ...state, recheck }
 }

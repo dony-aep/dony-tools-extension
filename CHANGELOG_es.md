@@ -7,6 +7,82 @@ y este proyecto se adhiere al [Versionado Semántico](https://semver.org/lang/es
 
 ## [No publicado]
 
+Un diseño nuevo. Las herramientas pasan del rail lateral a un dock abajo, cada una mantiene a
+la vista su botón principal, y el panel dice sobre qué va a actuar antes del clic.
+
+### Añadido
+
+- El encabezado muestra sobre qué actuará la herramienta abierta: la capa seleccionada y su
+  duración, el número de capas seleccionadas o la comp activa. El panel lo lee cuando el
+  puntero vuelve de la línea de tiempo, al abrir una herramienta y después de cada acción.
+  El icono de la capa identifica su tipo: metraje, precomp, sólido, null, ajuste, texto, forma,
+  cámara o luz.
+- Twixtor: un clic pone la velocidad en 10, 25, 50 o 75 %, el panel muestra cuánto dura el clip
+  entero a esa velocidad (la capa conserva su duración) y un enlace copia en Source rate los fps
+  de la propia capa.
+- Anchor point dibuja los límites de la selección con los nueve tiradores que After Effects
+  muestra en el visor y marca dónde está ahora el punto de anclaje. El selector mantiene una
+  forma fija de 16:9, así que cambiar la selección ya no cambia el alto de la sección ni
+  desplaza los campos de offset.
+- Los campos numéricos cambian arrastrando su etiqueta, como el texto activo de la línea de
+  tiempo. Las flechas los suben o bajan de 1 en 1, o de 10 en 10 con Mayús.
+- Las teclas 1 a 4 cambian de herramienta con el foco en el panel. El tooltip de cada
+  herramienta muestra su tecla.
+- Render recuerda el último módulo de salida elegido. Recargar la lista de módulos avisa
+  si hubo cambios o si ya estaba al día.
+- Custom setup intercambia ancho y alto con un botón, toma la duración en un solo campo
+  `h:mm:ss` y lista las comps con su nombre y su carpeta, que se añaden o quitan con un
+  contador.
+
+### Cambiado
+
+- Las herramientas van en un dock que flota en la parte inferior del panel en lugar de un
+  rail a la izquierda, así que los controles recuperan los 44 px de ancho del rail. La
+  herramienta abierta muestra su nombre en el dock, y desde 480 px lo muestran todas.
+- About es un popover al final del dock, con la versión, el estado de la actualización y los
+  enlaces. Siempre muestra el estado: comprobando, al día con la hora de la comprobación y un
+  enlace para volver a mirar, una versión nueva junto a la que tienes y un botón de descarga,
+  o un fallo al comprobar con un enlace para reintentar. Un punto en su icono avisa cuando hay
+  una versión nueva.
+- Cada herramienta mantiene su botón principal abajo, a la vista mientras el resto se
+  desplaza. Cuando el botón no se puede usar, la línea de debajo dice por qué, por ejemplo
+  «Select a layer in the timeline», en lugar de un aviso después del clic.
+- Twixtor avisa arriba de la herramienta cuando falta el plugin o es anterior a la versión 5,
+  y el botón queda desactivado hasta resolverlo. Los cuatro controles de Quality quedan a la
+  vista en filas compactas al acoplar el panel y en dos columnas al ensancharlo.
+- Twixtor no se ofrece para capas sin fotogramas (null, ajuste, cámara y luz), y el panel
+  explica por qué no se puede aplicar.
+- Con varias capas seleccionadas, Twixtor se aplica por defecto a las que tienen fotogramas.
+  El botón cuenta esas capas y el panel avisa cuándo omitirá parte de la selección.
+- Reset anchor pasa a llamarse Center anchor, el nombre de lo que siempre hizo. El offset
+  indica hacia dónde mueve.
+- Render nombra en su botón la comp que va a poner en cola, y el archivo con la lista de
+  módulos se abre desde un enlace en lugar de un botón de ancho completo.
+- Setup: elegir una proporción ya no crea el proyecto al momento. El panel muestra las
+  carpetas y comps que va a crear, y el botón de abajo las crea.
+- Custom setup se abre dentro del panel en lugar de encima. Elegir un preset guardado lo carga
+  sin el paso aparte de Load, y guardar un preset pide su nombre en un popover pequeño.
+- Los avisos aparecen bajo el encabezado de la herramienta en lugar de abajo, donde tapaban el
+  botón principal.
+- Los iconos se dibujan con Lucide.
+
+### Corregido
+
+- Twixtor omite las capas que usan expresiones directas `thisComp.layer(...)` como
+  referencia dentro de la misma composición. El aviso identifica las capas omitidas.
+- El selector del ancla centra cada tirador cuadrado en su posición, de modo que el indicador
+  y el tirador coinciden cuando el ancla está en ese punto.
+- El setup rápido 4:3 crea comps de 1440×1080. Creaba 1600×1080, que es casi 3:2.
+- Con varias capas seleccionadas, Anchor point pone el ancla de cada capa en la caja que
+  forman las capas en el visor en el tiempo actual, y ninguna capa se mueve en pantalla. La
+  caja unía el rectángulo de cada capa en sus propias coordenadas y en el fotograma 0, sin
+  tener en cuenta posición, escala, rotación ni padres. Dos sólidos de 100×100 separados
+  400 px daban una caja de 100×100 y las anclas caían en sitios sin relación con ella. En
+  este caso el offset cuenta ahora píxeles de la comp. En capas 3D la caja no incluye la
+  perspectiva de la cámara.
+- Mover el ancla de una capa 3D rotada en X o en Y, o con orientación, la deja en su sitio
+  en pantalla. La posición solo se corregía por la rotación Z y la escala.
+
 ## [4.1.1] - 2026-11-19
 
 ### Corregido

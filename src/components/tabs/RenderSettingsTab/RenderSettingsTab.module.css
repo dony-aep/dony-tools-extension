@@ -2,22 +2,43 @@
    RenderSettingsTab — pick a module, queue the comp.
    ============================================================ */
 
-.tab {
-  animation: dt-rise var(--dur-3) var(--ease);
+.hint {
+  margin-top: var(--s-2);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink-lo);
 }
 
-.moduleRow {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
+.smallIcon {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
 }
 
 .rotating {
-  animation: dt-spin 600ms var(--ease);
+  animation: dt-spin 600ms linear infinite;
 }
 
-.queue {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s-1) 0;
+  border: none;
+  background: none;
+  color: var(--ink-lo);
+  font-size: var(--t-micro);
+  cursor: pointer;
+}
+
+.link[data-hovered] {
+  color: var(--ink-hi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

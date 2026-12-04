@@ -1,78 +1,112 @@
-import { useCallback } from 'react'
-import { Button as AriaButton } from 'react-aria-components'
+import { useCallback, useState } from 'react'
+import { Button as AriaButton, Label, Radio, RadioGroup } from 'react-aria-components'
+import { ChevronRight, Film, Folder, FolderOpen, SlidersHorizontal } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
 import { Section } from '../../ui/Section'
+import { Reason, ToolView } from '../../shell/ToolView'
+import { CustomSetupView } from '../../setup/CustomSetupView'
 import styles from './SetupTab.module.css'
 
-// Dimensions mirror createDefaultSetup() in public/jsx/hostscript.jsx —
-// every preset builds 3 comps at 30 fps, 1 minute long.
-const PRESETS: { ratio: string; spec: string; full: string }[] = [
-  { ratio: '16:9', spec: '1920×1080', full: '1920×1080 · 30 fps · 1 min' },
-  { ratio: '1:1', spec: '1080×1080', full: '1080×1080 · 30 fps · 1 min' },
-  { ratio: '4:3', spec: '1600×1080', full: '1600×1080 · 30 fps · 1 min' },
+// Mirrors createDefaultSetup() in public/jsx/hostscript.jsx: five folders, and three
+// 1-minute comps at 30 fps inside Main Comps.
+const RATIOS: { ratio: string; width: number; height: number }[] = [
+  { ratio: '16:9', width: 1920, height: 1080 },
+  { ratio: '1:1', width: 1080, height: 1080 },
+  { ratio: '4:3', width: 1440, height: 1080 },
 ]
+const FOLDERS = ['Comps', 'Main Comps', 'Materials', 'Clips', 'Episodes']
+/** Height of the drawn frames; widths follow each ratio. */
+const SHAPE_PX = 36
 
-interface SetupTabProps {
-  onOpenCustomSetup: () => void
-}
+/** The custom view survives a trip to another tool, like the rest of the setup state. */
+let viewCache: 'quick' | 'custom' = 'quick'
 
-export function SetupTab({ onOpenCustomSetup }: SetupTabProps) {
+export function SetupTab() {
+  const [ratio, setRatio] = useState('16:9')
+  const [view, setView] = useState(viewCache)
   const { evalHostScript } = useApp()
 
-  const handleCreate = useCallback(
-    async (aspectRatio: string) => {
-      const result = await evalHostScript(`createDefaultSetup("${aspectRatio}")`)
-      console.log(`Create ${aspectRatio} setup result:`, result)
-    },
-    [evalHostScript],
-  )
+  const openView = (next: 'quick' | 'custom') => {
+    viewCache = next
+    setView(next)
+  }
 
-  const handleShowPresetsLocation = useCallback(async () => {
-    const result = await evalHostScript('showPresetsLocation()')
-    console.log('Show presets location result:', result)
-  }, [evalHostScript])
+  const handleCreate = useCallback(() => {
+    evalHostScript(`createDefaultSetup("${ratio}")`)
+  }, [evalHostScript, ratio])
+
+  if (view === 'custom') return <CustomSetupView onBack={() => openView('quick')} />
+
+  const chosen = RATIOS.find((r) => r.ratio === ratio) ?? RATIOS[0]
 
   return (
-    <div className={styles.tab}>
-      <Section
-        title="Quick setup"
-        description="Folders plus three 1-minute comps at 30 fps."
-      >
-        <div className={styles.presets}>
-          {PRESETS.map((preset) => (
-            <AriaButton
-              key={preset.ratio}
-              className={styles.preset}
-              onPress={() => handleCreate(preset.ratio)}
-              aria-label={`Create a ${preset.ratio} project — ${preset.full}`}
-            >
-              <span className={styles.presetRatio}>{preset.ratio}</span>
-              <span className={styles.presetSpec}>{preset.spec}</span>
-            </AriaButton>
+    <ToolView
+      title="Setup"
+      footer={
+        <>
+          <Button variant="key" block onPress={handleCreate}>
+            Create {ratio} project
+          </Button>
+          <Reason>Folders that already exist are reused.</Reason>
+        </>
+      }
+    >
+      <Section title="Quick setup">
+        <RadioGroup
+          className={styles.ratios}
+          value={ratio}
+          onChange={setRatio}
+          orientation="horizontal"
+          aria-label="Aspect ratio"
+        >
+          <Label className={styles.srOnly}>Aspect ratio</Label>
+          {RATIOS.map((r) => (
+            <Radio key={r.ratio} value={r.ratio} className={styles.ratio} aria-label={`${r.ratio}, ${r.width}×${r.height}`}>
+              <span className={styles.shape} aria-hidden="true">
+                <span style={{ width: Math.round((SHAPE_PX * r.width) / r.height), height: SHAPE_PX }} />
+              </span>
+              <span className={styles.ratioName}>{r.ratio}</span>
+              <span className={styles.ratioSpec}>
+                {r.width}×{r.height}
+              </span>
+            </Radio>
           ))}
-        </div>
+        </RadioGroup>
       </Section>
 
-      <Section title="Custom setup">
-        <div className={styles.customRow}>
-          <Button
-            variant="key"
-            block
-            onPress={onOpenCustomSetup}
-          >
-            Custom setup
-          </Button>
-          <Button
-            iconOnly
-            onPress={handleShowPresetsLocation}
-            aria-label="Show the location of saved presets"
-          >
-            <Icon name="folder_open" size={18} />
-          </Button>
-        </div>
+      <Section title="Creates">
+        <ul className={styles.tree}>
+          {FOLDERS.map((folder) => (
+            <li key={folder}>
+              <div className={styles.treeRow}>
+                <Icon icon={folder === 'Main Comps' ? FolderOpen : Folder} size={14} />
+                <span>{folder}</span>
+              </div>
+              {folder === 'Main Comps' && (
+                <div className={`${styles.treeRow} ${styles.treeChild}`}>
+                  <Icon icon={Film} size={13} />
+                  <span>
+                    Comp 1, Comp 2, Comp 3 · {chosen.width}×{chosen.height} · 30 fps · 1:00
+                  </span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       </Section>
-    </div>
+
+      <Section title="Your own">
+        <AriaButton className={styles.rowLink} onPress={() => openView('custom')}>
+          <Icon icon={SlidersHorizontal} size={16} />
+          <span className={styles.rowLinkText}>
+            <span className={styles.rowLinkTitle}>Custom setup</span>
+            <span className={styles.rowLinkSub}>Size, comps, folders and saved presets</span>
+          </span>
+          <Icon icon={ChevronRight} size={16} />
+        </AriaButton>
+      </Section>
+    </ToolView>
   )
 }

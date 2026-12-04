@@ -1,0 +1,276 @@
+/* ============================================================
+   Dock — the tool switcher, floating over the footer's bottom
+   margin. It is the only resting element with a shadow, because
+   it is the only one that floats; it sits on --plate with --ink-lo
+   icons so the key button above it stays the brightest thing.
+   ============================================================ */
+
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: var(--dock-gap);
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--s-2));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--plate);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.list {
+  display: flex;
+  gap: 2px;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-lo);
+  font-size: var(--t-label);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--dur-1) var(--ease),
+              color var(--dur-1) var(--ease);
+}
+
+.item:hover,
+.item[data-hovered],
+.item[data-pressed],
+.about[aria-expanded='true'] {
+  background: var(--veil);
+  color: var(--ink-hi);
+}
+
+.item[data-selected] {
+  padding: 0 10px;
+  background: var(--control-press);
+  color: var(--ink-hi);
+}
+
+.item[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Only the open tool shows its name below the wide step; the rest are named by the
+   tooltip and their aria-label. */
+.label {
+  display: none;
+}
+
+.item[data-selected] .label {
+  display: inline;
+}
+
+/* Wide step (tokens.css): every tool shows its name. */
+@media (min-width: 480px) {
+  .label {
+    display: inline;
+  }
+}
+
+.sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--rule);
+}
+
+.dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-hi);
+}
+
+/* ── Tooltip ──
+   Plain CSS, shown on hover and on keyboard focus. :hover as well as data-hovered,
+   because react-aria sets that one from pointer events and CEP 11 on macOS sends none. Not needed where the name is
+   already on screen: the open tool, and every tool from the wide step up. */
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 4px var(--s-2);
+  background: var(--plate);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-1);
+  color: var(--ink-hi);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.item:hover .tip,
+.item[data-hovered] .tip,
+.item[data-focus-visible] .tip {
+  display: flex;
+}
+
+.item[data-selected] .tip,
+.about[aria-expanded='true'] .tip {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .list .tip {
+    display: none !important;
+  }
+}
+
+/* The last tooltips would run off the right edge if centred. */
+.about .tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.kbd {
+  font: inherit;
+  font-size: 10px;
+  color: var(--ink-lo);
+}
+
+/* ── About popover ── */
+.popover {
+  width: min(250px, calc(100vw - 2 * var(--s-2)));
+  padding: var(--s-3);
+  background: var(--plate);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-2);
+  box-shadow: var(--drop);
+  outline: none;
+}
+
+.popover[data-entering] {
+  animation: dt-rise var(--dur-2) var(--ease);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  outline: none;
+}
+
+.aboutTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--t-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-hi);
+}
+
+.aboutVersion {
+  font-size: var(--t-micro);
+  font-weight: 400;
+  color: var(--ink-lo);
+  font-variant-numeric: tabular-nums;
+}
+
+.aboutText {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.updateState {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-label);
+  color: var(--ink-hi);
+}
+
+.stateDetail {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink-lo);
+}
+
+.link {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--s-1) 0;
+  border: none;
+  background: none;
+  color: var(--ink-lo);
+  font-size: var(--t-micro);
+  cursor: pointer;
+}
+
+.link:hover,
+.link[data-hovered] {
+  color: var(--ink-hi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.spin {
+  animation: dt-spin 1s linear infinite;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--rule);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  margin: 0 calc(var(--s-2) * -1);
+  padding: 0 var(--s-2);
+  border: none;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--t-label);
+  cursor: pointer;
+}
+
+.navLink[data-hovered] {
+  background: var(--veil);
+  color: var(--ink-hi);
+}

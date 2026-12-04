@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { CircleAlert } from 'lucide-react'
 import { Button } from './ui/Button'
 import { Icon } from './ui/Icon'
 import styles from './ErrorBoundary.module.css'
@@ -35,7 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className={styles.screen} role="alert">
-          <Icon name="error" size={32} className={styles.icon} />
+          <Icon icon={CircleAlert} size={32} className={styles.icon} />
           <div className={styles.title}>Something went wrong</div>
           <div className={styles.detail}>
             {this.state.error?.message || 'The panel hit an unexpected error.'}

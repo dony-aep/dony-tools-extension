@@ -1,54 +1,94 @@
 /* ============================================================
-   AnchorPointTab — the 3x3 target is the instrument. Nine tiles
-   held together by a tight gutter, not by a drawn frame: the
-   grid lines used to be a --rule plate showing through the gaps,
-   which left light edges everywhere once the rest of the panel
-   went flat. Now the ground itself is the gutter.
+   AnchorPointTab — the selection's bounds, drawn with the nine
+   handles After Effects puts on a layer in the viewer. A handle
+   says "put the anchor here", which an arrow never did.
    ============================================================ */
 
-.tab {
-  animation: dt-rise var(--dur-3) var(--ease);
+.stage {
+  padding: var(--s-4) var(--s-5) var(--s-3);
+  background: var(--raised);
+  border-radius: var(--r-2);
 }
 
-/* ── Target ──
-   3px reads as one instrument; much more and it falls apart into
-   nine loose buttons. */
-.pad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
+/* Inline padding-bottom gives the box a fixed aspect ratio. Handles and the marker
+   are positioned as percentages of the box. */
+.box {
+  position: relative;
+  width: 100%;
+  height: 0;
+  border: 1px dashed var(--edge);
+  background: var(--veil);
 }
 
-.target {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 46px;
+.boxOff {
+  opacity: 0.45;
+}
+
+/* A 32px hit area around a 9px square, centred on the box edge. */
+.handle {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  padding: 0;
   border: none;
   border-radius: var(--r-1);
-  background: var(--control);
-  color: var(--ink);
+  background: transparent;
   cursor: pointer;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%);
+  background: var(--ground);
+  border: 1.5px solid var(--ink);
   transition: background-color var(--dur-1) var(--ease),
-              color var(--dur-1) var(--ease);
+              border-color var(--dur-1) var(--ease);
 }
 
-.target[data-hovered] {
-  background: var(--control-hover);
+.handle:hover::after,
+.handle[data-hovered]::after,
+.handle[data-focus-visible]::after {
+  background: var(--ink-hi);
+  border-color: var(--ink-hi);
+}
+
+.handle[data-pressed]::after {
+  background: var(--key-press);
+}
+
+/* Inset: an outside ring would cover the neighbouring handle's hit area. */
+.handle[data-focus-visible] {
+  outline-offset: -4px;
+}
+
+.handle[data-disabled] {
+  cursor: default;
+}
+
+.mark {
+  position: absolute;
+  margin: -11px 0 0 -11px;
   color: var(--ink-hi);
+  pointer-events: none;
+  transition: left var(--dur-2) var(--ease),
+              top var(--dur-2) var(--ease);
 }
 
-.target[data-pressed] {
-  background: var(--key);
-  color: var(--key-ink);
-}
-
-/* Inset, not the panel's usual 2px outside: the gutter is only 3px, so an
-   outside ring would sit on top of the neighbouring tiles. */
-.target[data-focus-visible] {
-  position: relative;
-  z-index: 1;
-  outline-offset: -2px;
+.caption {
+  min-height: 16px;
+  margin-top: var(--s-3);
+  font-size: var(--t-micro);
+  color: var(--ink-lo);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── Offsets ── */
@@ -58,13 +98,15 @@
   gap: var(--s-2);
 }
 
-/* ── Actions ── */
-.actions {
-  display: flex;
-  gap: var(--s-2);
-  margin-top: var(--s-3);
+.hint {
+  margin-top: var(--s-2);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink-lo);
 }
 
-.actions > * {
-  flex: 1;
+.smallIcon {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
 }

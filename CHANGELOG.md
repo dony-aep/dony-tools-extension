@@ -7,6 +7,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+A new layout. The tools move from the side rail to a dock at the bottom, each tool keeps its
+one main button in view, and the panel says what it is about to act on before the click.
+
+### Added
+
+- The header shows what the open tool will act on: the selected layer and its length, the
+  number of selected layers, or the active comp. The panel reads it when the pointer comes
+  back from the timeline, when a tool opens and after each action. The layer's icon identifies
+  its type: footage, precomp, solid, null, adjustment, text, shape, camera or light.
+- Twixtor: one click sets the speed to 10, 25, 50 or 75 %, the panel shows how long the whole
+  clip runs at that speed (the layer itself keeps its length), and a link copies the layer's
+  own frame rate into Source rate.
+- Anchor point draws the selection's bounds with the nine handles After Effects shows in the
+  viewer and marks where the anchor point is now. The selector keeps a fixed 16:9 shape, so
+  changing the selection no longer changes the section's height or moves the offset fields.
+- Number fields change by dragging their label, like the hot text in the timeline. The arrow
+  keys step them by 1, or by 10 with Shift.
+- Keys 1 to 4 switch tools while the panel has focus. Each tool's tooltip shows its key.
+- Render remembers the last output module you picked. Reloading the module list tells you
+  whether it changed or was already up to date.
+- Custom setup swaps width and height with one button, takes the duration as a single
+  `h:mm:ss` field, and lists the comps with their names and folders, grown or shrunk with a
+  counter.
+
+### Changed
+
+- The tools sit in a dock floating at the bottom of the panel instead of a rail on the left,
+  so the controls get the rail's 44 px of width back. The open tool shows its name in the
+  dock, and from 480 px every tool does.
+- About is a popover at the end of the dock, with the version, the update status and the
+  links. It always shows the update status: checking, up to date with the check time and a
+  link to check again, a newer version alongside the one you have and a download button,
+  or a failed check with a link to retry. A dot on its icon says when a newer version is out.
+- Each tool keeps its main button at the bottom, in view while the rest scrolls. When the
+  button cannot be used, the line under it says why, for example "Select a layer in the
+  timeline", instead of a warning after the click.
+- Twixtor warns at the top of the tool when the plugin is missing or older than version 5,
+  and the button stays off until it is fixed. The four Quality controls are always visible
+  in compact rows in a docked panel and in two columns at wider sizes.
+- Twixtor is unavailable for layers without frames (null, adjustment, camera and light), and
+  the panel explains why it cannot be applied.
+- With several layers selected, Twixtor applies to the ones with frames by default. The
+  button counts those layers and the panel explains when it will skip part of the selection.
+- Anchor point's Reset anchor is now Center anchor, the name of what it always did. The
+  offset says which way it moves.
+- Render names the comp it will queue on its button, and the module list file opens from a
+  link instead of a full-width button.
+- Setup: picking a shape no longer creates the project at once. The panel shows the folders
+  and comps it will make, and the button below creates them.
+- Custom setup opens inside the panel instead of over it. Picking a saved preset loads it
+  without a separate Load step, and saving a preset asks for its name in a small popover.
+- Notices appear under the tool's header instead of at the bottom, where they covered the
+  main button.
+- Icons are drawn with Lucide.
+
+### Fixed
+
+- Twixtor skips layers targeted by direct `thisComp.layer(...)` expressions in the same
+  composition and names them in a warning so the references stay intact.
+- The anchor selector centers each square handle on its target, so the anchor marker lines
+  up with the handle when the anchor is on that point.
+- The 4:3 quick setup makes 1440×1080 comps. It made 1600×1080, which is about 3:2.
+- With several layers selected, Anchor point puts every layer's anchor on the box the layers
+  form in the viewer at the current time, and no layer moves on screen. The box used to join
+  each layer's own source rect at frame 0 and ignore position, scale, rotation and parents,
+  so two 100×100 solids 400 px apart made a 100×100 box and the anchors landed in unrelated
+  places. The offset now counts comp pixels in this case. For 3D layers the box leaves out
+  the camera's perspective.
+- Moving the anchor of a 3D layer rotated in X or Y, or with an orientation, keeps it in
+  place on screen. The position was corrected for Z rotation and scale only.
+
 ## [4.1.1] - 2026-11-19
 
 ### Fixed

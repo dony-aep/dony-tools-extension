@@ -4,9 +4,56 @@ import {
   buildSettings,
   cleanFolders,
   compsFromPreset,
+  folderChoices,
+  formatDuration,
   formFromPreset,
+  parseDuration,
   resizeComps,
+  uniqueFolderName,
 } from './setup'
+
+describe('folder names', () => {
+  it('numbers a new folder when the plain name is taken', () => {
+    expect(uniqueFolderName(['Comps'])).toBe('New Folder')
+    expect(uniqueFolderName(['New Folder', 'New Folder 2 '])).toBe('New Folder 3')
+  })
+
+  it('offers each folder once, trimmed, without blanks', () => {
+    expect(folderChoices(['Clips', 'Clips ', '', 'Assets'])).toEqual(['Clips', 'Assets'])
+  })
+
+  it('sends comp folders trimmed, so they match the folders the host creates', () => {
+    const settings = buildSettings({ ...DEFAULT_FORM, folders: ['Clips '] }, [{ name: 'A', folder: 'Clips ' }])
+    expect(settings.folders).toEqual(['Clips'])
+    expect(settings.compFolders).toEqual(['Clips'])
+  })
+})
+
+describe('formatDuration', () => {
+  it('writes the default minute as h:mm:ss', () => {
+    expect(formatDuration(DEFAULT_FORM)).toBe('0:01:00')
+  })
+
+  it('carries overflowing fields', () => {
+    expect(formatDuration({ hours: '0', minutes: '90', seconds: '75' })).toBe('1:31:15')
+  })
+})
+
+describe('parseDuration', () => {
+  it('reads h:mm:ss, m:ss and plain seconds', () => {
+    expect(parseDuration('0:22:00')).toEqual({ hours: '0', minutes: '22', seconds: '0' })
+    expect(parseDuration('1:30')).toEqual({ hours: '0', minutes: '1', seconds: '30' })
+    expect(parseDuration('90')).toEqual({ hours: '0', minutes: '1', seconds: '30' })
+  })
+
+  it('rejects text, empty parts, zero and too many parts', () => {
+    expect(parseDuration('abc')).toBeNull()
+    expect(parseDuration('1::0')).toBeNull()
+    expect(parseDuration('0:00')).toBeNull()
+    expect(parseDuration('1:2:3:4')).toBeNull()
+    expect(parseDuration('')).toBeNull()
+  })
+})
 
 describe('cleanFolders', () => {
   it('drops blank and whitespace-only names', () => {

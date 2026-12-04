@@ -9,11 +9,14 @@ import {
   SelectValue,
 } from 'react-aria-components'
 import type { Key } from 'react-aria-components'
+import { ChevronDown, Search } from 'lucide-react'
 import { Icon } from '../Icon'
 import styles from './Dropdown.module.css'
 
 interface DropdownOption {
   label: string
+  /** Compact trigger text. The menu and accessible name keep the full label. */
+  shortLabel?: string
   value: string
 }
 
@@ -27,7 +30,7 @@ interface DropdownProps {
   id?: string
   /** Visible label, linked to the control. Prefer this over `aria-label`. */
   label?: string
-  /** Place the label beside the control instead of above it. */
+  /** Use a side label at docked panel widths. */
   inlineLabel?: boolean
   'aria-label'?: string
 }
@@ -49,6 +52,7 @@ export function Dropdown({
   const filteredOptions = searchTerm
     ? options.filter((o) => o.label.toLowerCase().includes(searchTerm.toLowerCase()))
     : options
+  const shortLabel = options.find((option) => option.value === value)?.shortLabel
 
   const handleSelectionChange = useCallback(
     (key: Key | null) => {
@@ -76,17 +80,24 @@ export function Dropdown({
       <Button className={styles.trigger}>
         <SelectValue className={styles.triggerValue}>
           {({ selectedText }) => (
-            <span className={selectedText ? undefined : styles.placeholder}>
-              {selectedText || placeholder}
-            </span>
+            shortLabel && selectedText ? (
+              <>
+                <span aria-hidden="true">{shortLabel}</span>
+                <span className={styles.fullValue}>{selectedText}</span>
+              </>
+            ) : (
+              <span className={selectedText ? undefined : styles.placeholder}>
+                {selectedText || placeholder}
+              </span>
+            )
           )}
         </SelectValue>
-        <Icon name="expand_more" size={20} className={styles.triggerIcon} />
+        <Icon icon={ChevronDown} size={16} className={styles.triggerIcon} />
       </Button>
       <Popover className={styles.popover} offset={4}>
         {showSearch && (
           <div className={styles.search}>
-            <Icon name="search" size={18} className={styles.searchIcon} />
+            <Icon icon={Search} size={14} className={styles.searchIcon} />
             <input
               className={styles.searchInput}
               type="text"

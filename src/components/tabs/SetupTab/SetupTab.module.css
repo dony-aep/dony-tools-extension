@@ -1,65 +1,156 @@
 /* ============================================================
-   SetupTab — three ready-made project shapes, or build your own.
+   SetupTab — choose a shape, see what it makes, then create.
+   Choosing no longer creates anything: the key button does.
    ============================================================ */
 
-.tab {
-  animation: dt-rise var(--dur-3) var(--ease);
-}
-
-.presets {
+.ratios {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-2);
 }
 
-/* A preset button states its own spec, so the ratio isn't a guess. */
-.preset {
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ratio {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1px;
-  height: 52px;
-  padding: 0 var(--s-1);
+  justify-content: flex-end;
+  gap: 4px;
+  padding: var(--s-3) var(--s-1) var(--s-2);
   background: var(--control);
   border: 1px solid var(--control-edge);
   border-radius: var(--r-1);
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease),
-              border-color var(--dur-1) var(--ease);
+  transition: background-color var(--dur-1) var(--ease);
 }
 
-.preset[data-hovered] {
+.ratio[data-hovered] {
   background: var(--control-hover);
-  border-color: var(--control-edge-hover);
 }
 
-.preset[data-pressed] {
+.ratio[data-selected] {
   background: var(--control-press);
 }
 
-.presetRatio {
+.ratio[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Each frame is drawn at its real proportions. */
+.shape {
+  display: flex;
+  align-items: flex-end;
+  max-width: 100%;
+  margin-bottom: 2px;
+}
+
+.shape > span {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--ink-dim);
+  border-radius: 2px;
+  transition: border-color var(--dur-1) var(--ease);
+}
+
+/* Selection is the one place a hue is allowed, and it is the host's. */
+.ratio[data-selected] .shape > span {
+  border: 1.5px solid var(--select);
+  background: var(--veil-strong);
+}
+
+.ratioName {
   font-size: var(--t-label);
   font-weight: 600;
-  letter-spacing: -0.01em;
   color: var(--ink-hi);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
 }
 
-.presetSpec {
-  font-size: var(--t-eyebrow);
-  letter-spacing: 0.02em;
+.ratioSpec {
+  font-size: 10px;
   color: var(--ink-lo);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
 }
 
-.customRow {
+/* ── What gets created, as the Project panel will show it ── */
+.tree {
+  list-style: none;
   display: flex;
-  gap: var(--s-2);
+  flex-direction: column;
+  gap: 1px;
 }
 
-.customRow > :first-child {
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 0;
+  font-size: var(--t-label);
+  color: var(--ink);
+}
+
+.treeRow svg {
+  color: var(--ink-lo);
+}
+
+.treeRow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.treeChild {
+  padding-left: 21px;
+  color: var(--ink-lo);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Link to the custom view ── */
+.rowLink {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  background: var(--control);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-1);
+  color: var(--ink-lo);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.rowLink[data-hovered] {
+  background: var(--control-hover);
+}
+
+.rowLinkText {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  min-width: 0;
+}
+
+.rowLinkTitle {
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--ink-hi);
+}
+
+.rowLinkSub {
+  font-size: var(--t-micro);
+  color: var(--ink-lo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

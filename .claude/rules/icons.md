@@ -1,17 +1,19 @@
 ---
 paths:
   - "src/**/*.tsx"
-  - "src/styles/fonts.css"
-  - "scripts/subset-icons.py"
 ---
 
 # Icons
 
-The icon font is a static Material Symbols subset (`src/styles/fonts/material-symbols-outlined.woff2`).
-When you add or remove an `<Icon name="…">`:
+Icons are Lucide SVGs from `lucide-react`. Import the component and pass it to
+`<Icon icon={…}>` (`src/components/ui/Icon`), which draws it at `strokeWidth` 1.75 and hides
+it from assistive technology.
 
-1. Update `ICONS` in `scripts/subset-icons.py` and the matching comment in
-   `src/styles/fonts.css`.
-2. Run `python scripts/subset-icons.py` (needs `pip install fonttools brotli`).
-3. Check on screen that every icon still draws. A bad subset raises no error: it drops glyphs
-   and each icon renders as its literal ligature name.
+Why SVG components and not an icon font: the old Material Symbols subset needed a glyph list
+kept in sync and a script to regenerate the font, and a missing glyph raised no error, it
+rendered as its ligature name in plain text. An imported component either exists or fails
+the build, and the bundler keeps only the icons that are imported.
+
+- An icon is decorative. A control whose only content is an icon needs an `aria-label`.
+- Import by the canonical name (`CircleAlert`, `TriangleAlert`, `Trash2`). Lucide keeps
+  aliases, but the canonical names are the ones in its search.

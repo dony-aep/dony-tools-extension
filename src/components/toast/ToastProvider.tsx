@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react'
 import { Icon } from '../ui/Icon'
 import styles from './Toast.module.css'
 
@@ -29,11 +30,11 @@ function autoDismissDelay(message: string, kind: ToastKind): number {
   return kind === 'warning' || kind === 'error' ? Math.round(base * SEVERITY_FACTOR) : base
 }
 
-const KIND_ICON: Record<ToastKind, string> = {
-  success: 'check_circle',
-  warning: 'warning',
-  error: 'error',
-  info: 'info',
+const KIND_ICON: Record<ToastKind, LucideIcon> = {
+  success: CircleCheck,
+  warning: TriangleAlert,
+  error: CircleAlert,
+  info: Info,
 }
 
 interface ToastItem {
@@ -144,14 +145,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             onMouseEnter={() => hold(toast.id)}
             onMouseLeave={() => resume(toast.id)}
           >
-            <Icon name={KIND_ICON[toast.kind]} size={16} className={styles.kindIcon} />
+            <Icon icon={KIND_ICON[toast.kind]} size={16} className={styles.kindIcon} />
             <p className={styles.message}>{toast.message}</p>
             <AriaButton
               className={styles.close}
               aria-label="Dismiss notification"
               onPress={() => dismiss(toast.id)}
             >
-              <Icon name="close" size={14} />
+              <Icon icon={X} size={14} />
             </AriaButton>
           </div>
         ))}

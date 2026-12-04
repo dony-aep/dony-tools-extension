@@ -1,0 +1,192 @@
+/* ============================================================
+   CustomSetupView — the custom setup as a view of the panel.
+   ============================================================ */
+
+.headerIcon {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+}
+
+/* The header has no context readout here, so the reset button takes its place. */
+.pushRight {
+  margin-left: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.hint {
+  margin-top: var(--s-2);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink-lo);
+}
+
+.below {
+  margin-top: var(--s-2);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--s-2);
+}
+
+/* Width, swap, height. The swap button is narrow so the two fields keep their room. */
+.size {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--s-1);
+}
+
+.swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  border: none;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink-lo);
+  cursor: pointer;
+}
+
+.swap[data-hovered] {
+  background: var(--veil);
+  color: var(--ink-hi);
+}
+
+/* ── Comp count ── */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.stepButton {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+}
+
+.count {
+  min-width: 22px;
+  text-align: center;
+  font-size: var(--t-label);
+  font-weight: 600;
+  color: var(--ink-hi);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+/* Name and folder side by side; the folder gives way first. */
+.compRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--s-1);
+}
+
+.compFolder {
+  display: flex;
+  min-width: 0;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-2);
+  padding: var(--s-1) 0;
+  border: none;
+  background: none;
+  color: var(--ink-lo);
+  font-size: var(--t-micro);
+  cursor: pointer;
+}
+
+.link[data-hovered] {
+  color: var(--ink-hi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Plain text input (names, not numbers) ── */
+.textField {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.textInput {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--s-3);
+  background: var(--control);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-1);
+  color: var(--ink-hi);
+  font-size: var(--t-label);
+  transition: border-color var(--dur-1) var(--ease),
+              background-color var(--dur-1) var(--ease);
+}
+
+.textInput[data-hovered] {
+  background: var(--control-hover);
+  border-color: var(--control-edge-hover);
+}
+
+/* Inset, so the ring lands on the field's own edge as it does on ValueField. */
+.textInput[data-focused] {
+  border-color: var(--ink-hi);
+  outline: var(--focus-ring);
+  outline-offset: -1px;
+}
+
+/* ── Footer ── */
+.footerRow {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.popover {
+  width: min(260px, calc(100vw - 2 * var(--s-2)));
+  padding: var(--s-2);
+  background: var(--plate);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-2);
+  box-shadow: var(--drop);
+  outline: none;
+}
+
+.popover[data-entering] {
+  animation: dt-rise var(--dur-2) var(--ease);
+}
+
+.saveDialog {
+  outline: none;
+}
+
+.saveForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}

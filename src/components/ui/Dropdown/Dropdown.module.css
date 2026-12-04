@@ -14,11 +14,9 @@
   cursor: default;
 }
 
-/* `inlineLabel` is a request, not a guarantee: below the roomy step a side
-   label leaves too little room for option text like "Motion Weighted Blend",
-   so the row stays stacked. The threshold is the panel's roomy step (380px),
-   which is where the rail still leaves ≈320px of content. */
-@media (min-width: 380px) {
+/* Docked panels get compact rows. Below 270px the value needs the full width.
+   At 380px Twixtor switches to two columns with labels above their fields. */
+@media (min-width: 270px) and (max-width: 379px) {
   .inline {
     flex-direction: row;
     align-items: center;
@@ -73,10 +71,20 @@
 }
 
 .triggerValue {
+  position: relative;
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fullValue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 

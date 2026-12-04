@@ -10,6 +10,15 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Fixed height so a section with a header button lines up with one without. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 20px;
+}
+
 .title {
   font-size: var(--t-eyebrow);
   font-weight: 600;

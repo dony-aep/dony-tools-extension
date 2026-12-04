@@ -154,14 +154,13 @@ export function deriveTheme(skin: HostSkin, highlight?: HostSkin): Theme {
      4.5:1. Past that the top of the ramp collapses into flat white. */
   const control = lift(ground, 1.35)
 
-  /* The modal sheet sits close to the ground on purpose. Anything brighter
-     eats the contrast its own controls need — that is exactly what made the
-     Custom setup modal unreadable — and the scrim plus the shadow already do
-     the work of lifting it off the panel. */
+  /* Sheets and nested containers sit close to the ground on purpose. Anything
+     brighter eats the contrast the controls on them need — that is exactly what
+     once made the Custom setup sheet unreadable. */
   const raised = lift(ground, 1.05)
 
   /* Surfaces that have to hold their own against the panel behind them:
-     popovers, toasts, the rail, the update notice. */
+     popovers, toasts, the dock. */
   const plate = lift(ground, 1.14)
 
   /* Ink lands on the panel and inside fields alike, so it is solved against

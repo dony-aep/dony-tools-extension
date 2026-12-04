@@ -47,6 +47,17 @@
   white-space: nowrap;
 }
 
+/* The label drags the value, so it says so before anyone tries. */
+.scrub {
+  cursor: ew-resize;
+}
+
+/* Keeps the resize cursor while the pointer wanders off the label mid-drag. */
+:global(body).scrubbing,
+:global(body).scrubbing * {
+  cursor: ew-resize !important;
+}
+
 .row {
   display: flex;
   align-items: baseline;

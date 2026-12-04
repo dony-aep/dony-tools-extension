@@ -12,6 +12,11 @@ describe('hostCallName', () => {
     expect(hostCallName(script)).toBe('deletePreset')
   })
 
+  it('names the action, not the wrapper, when the call reads the context too', () => {
+    const script = wrapHostCall('com_dony_tools', 'withContext(ns.resetAnchorPoint())')
+    expect(hostCallName(script)).toBe('resetAnchorPoint')
+  })
+
   it('returns "other" for anything that is not a wrapped host call', () => {
     expect(hostCallName('app.project.file')).toBe('other')
   })

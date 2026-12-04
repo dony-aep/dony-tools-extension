@@ -1,54 +1,50 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import { TabPanel, Tabs, type Key } from 'react-aria-components'
+import { Anchor, Clapperboard, FolderTree, Gauge } from 'lucide-react'
 import { useApp } from './context/AppContext'
+import { HostContextProvider, useHostContext } from './context/HostContext'
 import { useHostTheme } from './hooks/useHostTheme'
+import { useUpdateChecker } from './hooks/useUpdateChecker'
 import { TwixtorTab } from './components/tabs/TwixtorTab'
 import { AnchorPointTab } from './components/tabs/AnchorPointTab'
 import { RenderSettingsTab } from './components/tabs/RenderSettingsTab'
 import { SetupTab } from './components/tabs/SetupTab'
-import { AboutTab } from './components/tabs/AboutTab'
-import { CustomSetupModal } from './components/modals/CustomSetupModal'
-import { Icon } from './components/ui/Icon'
+import { Dock, type DockItem } from './components/shell/Dock'
 import styles from './App.module.css'
 
-export type TabId = 'twixtor' | 'anchor' | 'render' | 'setup' | 'about'
+export type TabId = 'twixtor' | 'anchor' | 'render' | 'setup'
 
-interface RailItem {
-  id: TabId
-  label: string
-  icon: string
-  title: string
-}
-
-/* The four tools sit at the top of the rail; About is meta and sits at the
-   foot with the version, separated by a rule. */
-const TOOLS: RailItem[] = [
-  { id: 'twixtor', label: 'Twixtor', icon: 'speed', title: 'Twixtor Pro retiming controls' },
-  { id: 'anchor', label: 'Anchor Point', icon: 'anchor', title: 'Anchor point positioning' },
-  { id: 'render', label: 'Render', icon: 'movie', title: 'Render queue & output modules' },
-  { id: 'setup', label: 'Setup', icon: 'build', title: 'Project setup presets' },
+const TOOLS: DockItem<TabId>[] = [
+  { id: 'twixtor', label: 'Twixtor', icon: Gauge },
+  { id: 'anchor', label: 'Anchor point', short: 'Anchor', icon: Anchor },
+  { id: 'render', label: 'Render', icon: Clapperboard },
+  { id: 'setup', label: 'Setup', icon: FolderTree },
 ]
 
-const META: RailItem[] = [
-  { id: 'about', label: 'About', icon: 'info', title: 'About dony Tools' },
-]
+const DOCS_URL = 'https://toolsbydonyaep.vercel.app/extension/dony-tools'
 
 export function App() {
+  return (
+    <HostContextProvider>
+      <Shell />
+    </HostContextProvider>
+  )
+}
+
+function Shell() {
   const [activeTab, setActiveTab] = useState<TabId>('twixtor')
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [hasScrollbar, setHasScrollbar] = useState(false)
-  const tabContentRef = useRef<HTMLDivElement>(null)
-  const { version, setFlyoutMenu, addEventListener, removeEventListener } = useApp()
+  const { version, openURL, setFlyoutMenu, addEventListener, removeEventListener } = useApp()
+  const { refresh } = useHostContext()
+  const update = useUpdateChecker(version)
 
   // Adopt After Effects' UI greys and follow its brightness slider.
   useHostTheme()
 
-  // Initialize flyout menu
   useEffect(() => {
-    const extensionVersion = `v${__APP_VERSION__}`
     const flyoutXML = `
       <Menu>
         <MenuItem Id="separator" Label="---" Enabled="false"/>
-        <MenuItem Id="refreshPanel" Label="Refresh dony Tools ${extensionVersion}" Enabled="true" Checked="false"/>
+        <MenuItem Id="refreshPanel" Label="Refresh dony Tools v${version}" Enabled="true" Checked="false"/>
         <MenuItem Id="separator" Label="---" Enabled="false"/>
         <MenuItem Id="documentationLink" Label="Open Documentation" Enabled="true" Checked="false"/>
       </Menu>
@@ -57,92 +53,62 @@ export function App() {
 
     const handleFlyoutClick = (event: CSEvent) => {
       const data = event.data as unknown as { menuId: string }
-      if (data.menuId === 'refreshPanel') {
-        location.reload()
-      } else if (data.menuId === 'documentationLink') {
-        try {
-          const cs = new CSInterface()
-          cs.openURLInDefaultBrowser('https://toolsbydonyaep.vercel.app/extension/dony-tools')
-        } catch {
-          window.open('https://toolsbydonyaep.vercel.app/extension/dony-tools', '_blank')
-        }
-      }
+      if (data.menuId === 'refreshPanel') location.reload()
+      else if (data.menuId === 'documentationLink') openURL(DOCS_URL)
     }
 
     addEventListener('com.adobe.csxs.events.flyoutMenuClicked', handleFlyoutClick)
+    return () => removeEventListener('com.adobe.csxs.events.flyoutMenuClicked', handleFlyoutClick)
+  }, [version, openURL, setFlyoutMenu, addEventListener, removeEventListener])
 
-    return () => {
-      removeEventListener('com.adobe.csxs.events.flyoutMenuClicked', handleFlyoutClick)
-    }
-  }, [setFlyoutMenu, addEventListener, removeEventListener])
-
-  // The gutter changes when the content overflows, so the check has to run whenever either
-  // the panel or the content changes size. A ResizeObserver on both sees the tab swap, the
-  // panel being dragged and a section expanding, which a window resize listener plus a
-  // timer after the tab change only approximated.
+  // A tool that opens reads the selection it is about to act on.
   useEffect(() => {
-    const el = tabContentRef.current
-    if (!el) return
-    const check = () => setHasScrollbar(el.scrollHeight > el.clientHeight)
-    check()
-    const observer = new ResizeObserver(check)
-    observer.observe(el)
-    // The scroll container's own box does not change when its contents grow, so the child
-    // is what reports the overflow.
-    if (el.firstElementChild) observer.observe(el.firstElementChild)
-    return () => observer.disconnect()
-  }, [activeTab])
+    refresh()
+  }, [activeTab, refresh])
 
-  const openTab = [...TOOLS, ...META].find((t) => t.id === activeTab) ?? TOOLS[0]
-
-  // Below the wide step the label is hidden, so the button's name comes from
-  // aria-label; above it, both carry the same words.
-  const renderRailButton = (item: RailItem) => (
-    <button
-      key={item.id}
-      type="button"
-      className={`${styles.railBtn}${activeTab === item.id ? ` ${styles.railBtnActive}` : ''}`}
-      onClick={() => setActiveTab(item.id)}
-      aria-current={activeTab === item.id ? 'true' : undefined}
-      aria-label={item.label}
-      title={item.title}
-    >
-      <Icon name={item.icon} size={19} />
-      <span className={styles.railLabel}>{item.label}</span>
-    </button>
-  )
+  // 1 to 4 switch tools while the panel has focus, unless the user is typing.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      const target = e.target instanceof HTMLElement ? e.target : null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+      // Lists type-ahead on digits, and an open dialog owns the keyboard.
+      if (target && target.closest('[role="listbox"], [role="dialog"], [role="alertdialog"]')) return
+      // react-aria builds the Tabs collection from a hidden copy inside a <template>, About
+      // dialog included, so only a dialog outside one counts as open.
+      const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"]')
+      for (let i = 0; i < dialogs.length; i++) if (!dialogs[i].closest('template')) return
+      const index = '1234'.indexOf(e.key)
+      if (e.key.length === 1 && index !== -1) {
+        e.preventDefault()
+        setActiveTab(TOOLS[index].id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   return (
-    <div className={styles.shell}>
-      <nav className={styles.rail} aria-label="Tools">
-        <div className={styles.railGroup}>{TOOLS.map(renderRailButton)}</div>
-        <div className={styles.railMeta}>
-          {META.map(renderRailButton)}
-          <span className={styles.railVersion}>v{version}</span>
-        </div>
-      </nav>
-
-      <div className={styles.column}>
-        <header key={activeTab} className={styles.title}>
-          <Icon name={openTab.icon} size={16} className={styles.titleIcon} />
-          <h1 className={styles.titleText}>{openTab.label}</h1>
-        </header>
-
-        <div
-          ref={tabContentRef}
-          className={`${styles.content}${hasScrollbar ? ` ${styles.hasScrollbar}` : ''}`}
-        >
-          {activeTab === 'twixtor' && <TwixtorTab />}
-          {activeTab === 'anchor' && <AnchorPointTab />}
-          {activeTab === 'render' && <RenderSettingsTab />}
-          {activeTab === 'setup' && <SetupTab onOpenCustomSetup={() => setIsModalOpen(true)} />}
-          {activeTab === 'about' && <AboutTab />}
-        </div>
-      </div>
-
-      {isModalOpen && (
-        <CustomSetupModal onClose={() => setIsModalOpen(false)} />
-      )}
-    </div>
+    <Tabs
+      className={styles.shell}
+      selectedKey={activeTab}
+      onSelectionChange={(key: Key) => setActiveTab(key as TabId)}
+    >
+      {/* First in the DOM so Tab moves from the selected tool's tab into its panel; the dock
+          is positioned at the bottom by CSS. */}
+      <Dock items={TOOLS} update={update} />
+      <TabPanel id="twixtor" className={styles.panel}>
+        <TwixtorTab />
+      </TabPanel>
+      <TabPanel id="anchor" className={styles.panel}>
+        <AnchorPointTab />
+      </TabPanel>
+      <TabPanel id="render" className={styles.panel}>
+        <RenderSettingsTab />
+      </TabPanel>
+      <TabPanel id="setup" className={styles.panel}>
+        <SetupTab />
+      </TabPanel>
+    </Tabs>
   )
 }

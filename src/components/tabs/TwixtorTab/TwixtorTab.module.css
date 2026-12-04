@@ -1,80 +1,131 @@
-/* ============================================================
-   TwixtorTab — timing values, then quality settings, then apply.
-   ============================================================ */
-
-.tab {
-  animation: dt-rise var(--dur-3) var(--ease);
-}
-
-/* Two value fields share a row. The threshold is set so the pair survives a
-   270px docked panel — the size these panels actually get in After Effects —
-   and only stacks below that. */
+/* Two value fields share a row down to a 270px panel, the size these panels actually get
+   in After Effects, and only stack below that. */
 .valueRow {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: var(--s-2);
 }
 
-/* ── Quality settings: label left, control right, one line each ── */
+/* ── Speed presets ── */
+.segment {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin-top: var(--s-2);
+  padding: 2px;
+  background: var(--plate);
+  border-radius: var(--r-1);
+}
+
+.segmentItem {
+  height: 26px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-lo);
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease),
+              color var(--dur-1) var(--ease);
+}
+
+.segmentItem[data-hovered] {
+  color: var(--ink-hi);
+}
+
+.segmentItem[aria-pressed='true'] {
+  background: var(--control-press);
+  color: var(--ink-hi);
+  font-weight: 600;
+}
+
+.segmentItem[data-focus-visible] {
+  outline-offset: -2px;
+}
+
+.hint {
+  margin-top: var(--s-2);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink-lo);
+  font-variant-numeric: tabular-nums;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-1);
+  padding: var(--s-1) 0;
+  border: none;
+  background: none;
+  color: var(--ink-lo);
+  font-size: var(--t-micro);
+  cursor: pointer;
+}
+
+.link[data-hovered] {
+  color: var(--ink-hi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .settings {
-  display: flex;
-  flex-direction: column;
+  --control-h: 30px;
+  display: grid;
   gap: var(--s-2);
 }
 
-/* ── Apply ── */
-.apply {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  margin-top: var(--s-3);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--rule);
+@media (min-width: 380px) {
+  .settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-3);
+  }
 }
 
-.applyNote {
+/* ── Plugin missing or too old ──
+   Bordered like the other surfaces that warn: it is read, not operated. */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--plate);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-2);
+  color: var(--ink-hi);
+}
+
+.bannerTitle {
+  font-size: var(--t-label);
+  font-weight: 600;
+}
+
+.bannerText {
+  margin-top: 2px;
   font-size: var(--t-micro);
   line-height: 1.45;
   color: var(--ink);
 }
 
-/* ── Plugin status ──
-   State reads through the icon and the luminance of the text, never hue. */
-.status {
+.meta {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: 6px;
   margin-top: var(--s-3);
-  padding: var(--s-2) var(--s-3);
-  background: var(--plate);
-  border: 1px solid var(--control-edge);
-  border-radius: var(--r-1);
   font-size: var(--t-micro);
-  line-height: 1.35;
   color: var(--ink-lo);
 }
 
-.statusIcon {
-  flex-shrink: 0;
-  color: var(--ink-lo);
-}
-
-/* Something needs the user's attention: the box climbs a step up the surface
-   ramp and the ink goes to full. The edge used to carry half of this. */
-.statusAlert {
-  background: var(--control);
-  color: var(--ink-hi);
-}
-
-.statusAlert .statusIcon {
-  color: var(--ink-hi);
-}
-
-.statusLoading .statusIcon {
+.spin {
   animation: dt-spin 1s linear infinite;
 }
 
-.statusText {
-  flex: 1;
+.ellipsis {
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

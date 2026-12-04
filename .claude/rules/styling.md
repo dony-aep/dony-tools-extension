@@ -46,8 +46,9 @@ They are spread across three files. Change them together.
 | Step | File | Effect |
 |---|---|---|
 | 300 / 380 | `tokens.css` | `--gutter` 12px / 16px |
-| 380 | `Dropdown.module.css` | label beside the control instead of above |
-| 480 | `App.module.css` | the rail opens and shows tool names |
+| 380 | `Dropdown.module.css`, `TwixtorTab.module.css` | Twixtor switches from compact rows to two columns with labels above the controls |
+| 480 | `Dock.module.css` | every tool in the dock shows its name |
 
-Compute them from what a control receives, `panel − 44 (rail) − 2 × gutter`, not from the
-panel width.
+Compute them from what a control receives, `panel − 2 × gutter`, not from the panel width.
+The dock floats over the footer's bottom padding (`--dock-lane` in `App.module.css`) and
+takes no width.

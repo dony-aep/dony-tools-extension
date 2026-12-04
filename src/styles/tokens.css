@@ -20,7 +20,7 @@
 
        --raised  1.05   modal sheet — deliberately near the ground, so the
                         controls sitting on it keep their own contrast
-       --plate   1.14   popovers, toasts, the rail, the update notice
+       --plate   1.14   popovers, toasts, the dock
        --control 1.35   every button, field and dropdown
 
      1.35 on --control is a ceiling, not a preference: ink is solved against
@@ -28,7 +28,7 @@
      ink levels while --ink-lo still clears 4.5:1. */
   --ground: #0d0d0d;   /* panel background                    */
   --raised: #141414;   /* modal body, nested containers       */
-  --plate: #1c1c1c;    /* grouped regions, popovers, rail     */
+  --plate: #1c1c1c;    /* grouped regions, popovers, dock     */
   --control: #2a2a2a;  /* inputs, buttons, dropdowns          */
   --control-hover: #363636;
   --control-press: #3e3e3e;
@@ -116,20 +116,20 @@
      real range is whatever the user drags it to. Treated mobile-first: the
      base styles target the smallest usable panel and each step adds room.
 
-     These are *panel* widths, but what a control actually gets is narrower:
-     the rail is always on screen, so content = panel − 44 − 2 × gutter. Each
+     These are *panel* widths, and what a control gets is
+     content = panel − 2 × gutter (the dock floats and takes no width). Each
      threshold below is the panel width at which the content it leaves is
      enough for the change:
 
        base      < 300px   compact   · 10px gutter, labels above their control
        ≥ 300px   standard  · 12px gutter, paired value fields survive
-       ≥ 380px   roomy     · 16px gutter, labels beside their control (≈320px of content)
-       ≥ 480px   wide      · the rail opens out and names its tools
+       ≥ 380px   roomy     · 16px gutter, labels beside their control (≈348px of content)
+       ≥ 480px   wide      · every tool in the dock shows its name
 
      Media queries, not container queries: CEP tops out at Chromium 99 and
      @container needs 105. The panel IS the viewport here, so they behave the
      same. Keep these three numbers in sync wherever they appear — roomy in
-     Dropdown.module.css, wide in App.module.css. */
+     Dropdown.module.css, wide in Dock.module.css. */
   --gutter: 10px;
 
   /* ── Shape ── */

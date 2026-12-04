@@ -20,8 +20,12 @@ export interface HostStats {
   byName: Record<string, HostCallStat>
 }
 
-/** Matches `r=ns.<name>(` inside the expression wrapHostCall builds. */
-const HOST_CALL = /r=ns\.([A-Za-z0-9_]+)\(/
+/**
+ * Matches `r=ns.<name>(` inside the expression wrapHostCall builds. For an action wrapped
+ * as `withContext(ns.<name>(...))` it takes the action's name, which is the one worth
+ * counting.
+ */
+const HOST_CALL = /r=ns\.(?:withContext\(ns\.)?([A-Za-z0-9_]+)\(/
 
 /** The host function's name ("loadPresets", "getTwixtorInfo"...), or "other". */
 export function hostCallName(script: string): string {

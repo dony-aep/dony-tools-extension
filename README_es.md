@@ -57,145 +57,54 @@ npm run sign       # build + .zxp firmado en releases/ (requiere ZXPSignCmd y un
 
 ## Características Principales
 
-### Tab Twixtor Pro
+### El panel
 
-- **Control de Velocidad:**
-    - Ajusta la velocidad de tu material de archivo usando Twixtor Pro.
-    - Introduce el porcentaje de velocidad deseado (por ejemplo, 50 para la mitad de velocidad, 200 para el doble de velocidad).
-    - Aplica Twixtor Pro con la configuración optimizada a la capa seleccionada.
-    - **Modo Batch:** Aplica Twixtor a todas las capas seleccionadas simultáneamente mediante un checkbox.
-    - **Colocación de fotogramas clave mejorada:** El script ahora calcula dinámicamente la duración del fotograma de la composición activa para un posicionamiento más preciso de los fotogramas clave.
+-   Las cuatro herramientas están en un dock en la parte inferior del panel. La herramienta abierta muestra su nombre; pasa el puntero o el foco por las demás para ver el suyo y su atajo. Desde 480 px de ancho, todas muestran su nombre.
+-   Las teclas **1** a **4** cambian de herramienta con el foco en el panel.
+-   El encabezado dice sobre qué actuará la herramienta: la capa seleccionada y su duración, cuántas capas hay seleccionadas o la comp activa.
+-   Cada herramienta mantiene su botón principal abajo, a la vista mientras el resto se desplaza. Cuando el botón no se puede usar, la línea de debajo dice por qué.
+-   Los campos numéricos cambian arrastrando su etiqueta, como el texto activo de la línea de tiempo. Las flechas los suben o bajan de 1 en 1, o de 10 en 10 con Mayús.
+-   El botón **i** al final del dock muestra la versión y siempre indica el estado de la actualización: comprobando, al día con la hora de la comprobación, una versión nueva junto a la tuya o un fallo al comprobar. Permite volver a mirar o descargar la actualización, y abrir el sitio web y la documentación.
 
-### Tab Anchor Point
+### Twixtor
 
-- **Posicionamiento Rápido del Punto de Anclaje:**
-    - Mueve el punto de anclaje a posiciones predefinidas: arriba a la izquierda, arriba al centro, arriba a la derecha, centro izquierda, centro, centro derecha, abajo a la izquierda, abajo al centro, abajo a la derecha.
-    - Iconos visuales para una manipulación intuitiva del punto de anclaje.
-- **Ajuste de Desplazamiento:**
-    - Ajusta con precisión la posición del punto de anclaje con los controles de desplazamiento X e Y.
-- **Opciones de Restablecimiento:**
-    - Restablece el punto de anclaje al centro de la capa.
-    - Restablece los valores de desplazamiento a cero.
-- **Soporte Multicapa:**
-    - Aplica ajustes de punto de anclaje a múltiples capas seleccionadas simultáneamente.
-- **Cálculo de Límites:**
-    - Calcula con precisión los límites de múltiples capas para un posicionamiento preciso del punto de anclaje.
-- **Nuevo Layout Organizado:**
-    - Panel Position Control para botones de posicionamiento del punto de anclaje
-    - Panel Offset Control para ajustes precisos
-    - Organización vertical mejorada para un mejor flujo de trabajo
+-   Precompone la capa seleccionada y le aplica Twixtor Pro con tu velocidad, los fps del material y los ajustes de calidad.
+-   Un clic pone la velocidad en 10, 25, 50 o 75 %, y el panel muestra cuánto dura el clip entero a esa velocidad. La capa conserva su duración.
+-   Copia en **Source rate** los fps de la propia capa con un clic.
+-   Los cuatro controles de Quality están siempre a la vista debajo de Timing, con valores breves en los campos y nombres completos en los menús.
+-   Con varias capas seleccionadas, se aplica a las que tienen fotogramas, cada una en su propia precomp, o solo a la primera seleccionada si lo desactivas. Avisa y omite las capas referenciadas directamente por expresiones `thisComp.layer(...)` en la misma composición.
+-   Avisa arriba cuando falta Twixtor Pro o es anterior a la versión 5.
 
-### Tab Render Settings
+### Anchor Point
 
-- **Selección del Módulo de Salida:**
-    - Elige entre una lista de módulos de salida disponibles.
-    - Actualiza la lista para obtener las últimas opciones del módulo de salida.
-    - Funcionalidad de búsqueda para encontrar rápidamente el módulo de salida correcto.
-- **Gestión de la Cola de Renderizado:**
-    - Añade la composición actual a la cola de renderizado con un solo clic.
-    - Opcionalmente, inicia el renderizado automáticamente después de añadir a la cola.
-- **Extensión de Archivo y Filtro:**
-    - Determina automáticamente la extensión de archivo y el filtro en función del formato de salida seleccionado.
-- **Diálogo de Guardado Fácil de Usar:**
-    - Proporciona un diálogo de guardado estándar para especificar la ubicación y el nombre del archivo de salida.
-- **Acceso a Ubicación de Settings:**
-    - Botón de acceso rápido para abrir la carpeta que contiene los settings de módulos de salida
-    - Acceso directo a los archivos de configuración JSON
+-   Muestra los límites de la selección en una caja fija de 16:9 con los nueve tiradores que After Effects muestra en el visor, para mantener el alto de la sección al cambiar la selección. Haz clic en un tirador para llevar ahí el punto de anclaje, o usa las flechas y Enter.
+-   Con varias capas, los tiradores usan los límites que las abarcan a todas.
+-   El offset X e Y se suma al punto elegido. X positiva mueve a la derecha y Y positiva mueve hacia arriba.
+-   **Center anchor** devuelve el punto de anclaje al centro de cada capa sin moverla en pantalla.
 
-### Tab Setup
+### Render
 
-- **Configuraciones de Proyecto Predefinidas:**
-    - Crea configuraciones de proyecto predeterminadas con resoluciones y estructuras de carpetas estándar:
-        - **16:9:** resolución 1920x1080
-        - **1:1:** resolución 1080x1080
-        - **4:3:** resolución 1600x1080
-    - Incluye carpetas estándar: Comps, Main Comps, Materials, Clips, Episodes.
-- **Configuración de Proyecto Personalizada:**
-    - Abre una ventana dedicada para crear configuraciones de proyecto personalizadas.
-    - Define el ancho, alto, FPS, duración, número de composiciones y carpetas personalizados.
-    - Nombra tus composiciones y asígnalas a carpetas específicas.
-    - Guarda y carga ajustes preestablecidos personalizados para usarlos en el futuro.
-- **Gestión de Ajustes Preestablecidos:**
-    - Carga y elimina ajustes preestablecidos personalizados guardados.
-    - Funcionalidad de búsqueda para encontrar presets rápidamente.
-- **Gestión de Presets:**
-    - Acceso rápido a la carpeta de presets del proyecto
-    - Fácil gestión de configuraciones guardadas del proyecto
+-   Elige un módulo de salida de tus plantillas, con búsqueda. El panel recuerda el último que elegiste.
+-   **Queue** añade la comp activa a la cola de render con ese módulo y pregunta dónde guardar el archivo. Puede empezar a renderizar en el acto.
+-   Vuelve a leer la lista de módulos desde After Effects y avisa si hubo cambios o si ya estaba al día, o abre el archivo donde se guarda.
 
-### Tab About
+### Setup
 
-- **Información y Créditos:**
-    - Muestra la versión de la extensión y la información del autor.
-    - Proporciona una breve descripción de las características del kit de herramientas.
-- **Enlace al Sitio Web:**
-    - Botón para visitar el sitio web del autor para obtener más información, actualizaciones, contacto y sugerencias. El botón está etiquetado como "Visit Website".
+-   **Quick setup:** elige 16:9 (1920×1080), 1:1 (1080×1080) o 4:3 (1440×1080). El panel muestra lo que va a crear, cinco carpetas (Comps, Main Comps, Materials, Clips, Episodes) y tres comps de 1 minuto a 30 fps, y el botón de abajo lo crea. Las carpetas que ya existen se reutilizan.
+-   **Custom setup** se abre dentro del panel:
+    -   Ancho y alto, con un botón que los intercambia y una lista de resoluciones habituales.
+    -   Los fps, y la duración en formato `h:mm:ss`.
+    -   Las comps, cada una con su nombre y su carpeta. Un contador las añade o las quita.
+    -   Las carpetas del proyecto, que puedes renombrar, añadir o quitar.
+    -   Presets guardados: elegir uno lo carga, la papelera lo borra y el botón de guardar junto a **Create setup** guarda los ajustes actuales con un nombre. Un enlace abre el archivo de presets.
 
 ## Uso
 
-1. **Abre Adobe After Effects.**
-2. **Ejecuta el Panel dony Tools:**
-    - Ve a `Ventana > Extensiones > dony Tools`.
-3. **Menú Desplegable del Panel (Flyout Menu):**
-    - Accede al menú desplegable del panel (normalmente tres líneas horizontales) para opciones como refrescar la extensión o abrir la documentación.
-4. **Navegar:**
-    - Un rail de herramientas recorre el borde izquierdo del panel. Haz clic en cualquier icono para cambiar de herramienta: todas están a un clic de todas. Si ensanchas el panel más allá de 480px, el rail se abre y muestra el nombre de cada una.
-4. **Twixtor Pro:**
-    - Selecciona una capa en tu composición.
-    - Introduce el porcentaje de velocidad deseado en el campo `Speed Input`.
-    - Opcionalmente, marca `Apply to all selected layers` para activar el modo batch.
-    - Haz clic en `Apply Twixtor Pro` para precomponer la(s) capa(s) y aplicar el efecto.
-5. **Punto de Anclaje:**
-    - Selecciona una o más capas.
-    - Haz clic en el botón de posición del punto de anclaje deseado (por ejemplo, arriba a la izquierda, centro, abajo a la derecha).
-    - Opcionalmente, ajusta los valores `Offset X` y `Offset Y`.
-    - Haz clic en `Reset Anchor` para centrar el punto de anclaje o `Reset Offset` para borrar los valores de desplazamiento.
-6. **Ajustes de Renderizado:**
-    - Selecciona un módulo de salida de la lista desplegable.
-    - Haz clic en `Refresh` para actualizar la lista si es necesario.
-    - Haz clic en `Add to Render Queue` para añadir la composición actual a la cola de renderizado con la configuración seleccionada.
-    - Marca `Auto Render` para iniciar el renderizado inmediatamente después de añadir a la cola.
-7. **Configuración:**
-    - Haz clic en un botón de ajuste preestablecido (**16:9, 1:1 o 4:3**) para crear un proyecto con la configuración predeterminada.
-    - Haz clic en `Open Custom Setup` para crear un proyecto con una configuración personalizada.
-    - En la ventana de configuración personalizada:
-        - Introduce el ancho, alto, FPS, duración, número de composiciones y carpetas deseados.
-        - Haz clic en `Save Preset` para guardar tu configuración como un ajuste preestablecido.
-        - Haz clic en `Create Custom Setup` para crear el proyecto.
-8. **Acerca de:**
-    - Haz clic en la pestaña `About` para ver la información de la extensión y visitar el sitio web del autor.
-9. **Tooltips:**
-    - Pasa el ratón por encima de cualquier botón o elemento de la interfaz para ver una descripción detallada de su función.
-
-## Ventana de Configuración Personalizada
-
-### Características
-
-- **Cargar Ajuste Preestablecido:**
-    - Selecciona un ajuste preestablecido guardado previamente de la lista desplegable.
-    - Funcionalidad de búsqueda para encontrar presets fácilmente.
-    - Haz clic en `Load` para rellenar los campos de configuración con los valores preestablecidos.
-    - Haz clic en el botón del icono de refresco para recargar manualmente los presets del archivo.
-- **Eliminar Ajuste Preestablecido:**
-    - Selecciona un ajuste preestablecido de la lista desplegable.
-    - Haz clic en `Delete` para eliminar permanentemente el ajuste preestablecido.
-- **Dimensiones:**
-    - Introduce el ancho y el alto deseados en píxeles.
-    - Selecciona entre los ajustes preestablecidos de resolución comunes en la lista desplegable con funcionalidad de búsqueda.
-- **Duración:**
-    - Establece los fotogramas por segundo (FPS) manualmente o elige entre los ajustes preestablecidos de FPS comunes.
-    - Funcionalidad de búsqueda para encontrar rápidamente valores específicos de FPS.
-    - Especifica la duración en horas, minutos y segundos.
-- **Composiciones:**
-    - Introduce el número de composiciones a crear.
-    - Haz clic en el botón `+` para personalizar los nombres de las composiciones y asignarlas a carpetas específicas.
-- **Carpetas:**
-    - Añade y elimina carpetas usando la lista interactiva con los botones `+` y `×`.
-- **Guardar Ajuste Preestablecido:**
-    - Introduce un nombre para tu ajuste preestablecido.
-    - Haz clic en `Save Preset` para guardar la configuración actual. Aparece un diálogo de confirmación si ya existe un preset con el mismo nombre.
-- **Acciones:**
-    - Haz clic en `Reset to Default` para revertir todos los ajustes a sus valores predeterminados.
-    - Haz clic en `Create Custom Setup` para crear el proyecto con la configuración especificada.
+1. Abre Adobe After Effects y ve a **Window > Extensions > dony Tools**.
+2. Elige una herramienta en el dock de abajo, o pulsa de 1 a 4.
+3. Selecciona las capas o abre la comp sobre la que debe actuar la herramienta. El encabezado confirma lo que encontró.
+4. Ajusta los valores y pulsa el botón principal de la herramienta, abajo. Si está desactivado, la línea de debajo dice qué falta.
+5. El menú flotante del panel (las tres rayas arriba a la derecha) recarga la extensión o abre la documentación.
 
 ## Notas
 

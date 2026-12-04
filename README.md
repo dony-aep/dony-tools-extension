@@ -57,144 +57,54 @@ npm run sign       # build + signed .zxp in releases/ (needs ZXPSignCmd and a ce
 
 ## Main Features
 
-### Twixtor Pro Tab
+### The panel
 
--   **Speed Control:**
-    -   Adjust the speed of your footage using Twixtor Pro.
-    -   Input the desired speed percentage (e.g., 50 for half speed, 200 for double speed).
-    -   Apply Twixtor Pro with optimized settings to the selected layer.
-    -   **Batch Mode:** Apply Twixtor to all selected layers simultaneously via a checkbox toggle.
-    -   **Improved Keyframe Placement:** The script now dynamically calculates the frame duration of the active composition for more accurate keyframe positioning.
+-   The four tools sit in a dock at the bottom of the panel. The open tool shows its name; hover or focus the others to see theirs and their shortcut. From 480 px wide, every tool shows its name.
+-   Keys **1** to **4** switch tools while the panel has focus.
+-   The header says what the tool will act on: the selected layer and its length, how many layers are selected, or the active comp.
+-   Each tool keeps its main button at the bottom, in view while the rest scrolls. When the button can't be used, the line under it says why.
+-   Number fields change by dragging their label, like the hot text in the timeline. The arrow keys step them by 1, or by 10 with Shift.
+-   The **i** button at the end of the dock shows the version and always reports the update status: checking, up to date with the check time, a new version alongside yours, or a failed check. You can check again or download the update, and open the website and the documentation.
 
-### Anchor Point Tab
+### Twixtor
 
--   **Quick Anchor Point Positioning:**
-    -   Move the anchor point to predefined positions: top-left, top-center, top-right, left-center, center, right-center, bottom-left, bottom-center, bottom-right.
-    -   Visual icons for intuitive anchor point manipulation.
--   **Offset Adjustment:**
-    -   Fine-tune the anchor point position with X and Y offset controls.
--   **Reset Options:**
-    -   Reset the anchor point to the center of the layer.
-    -   Reset offset values to zero.
--   **Multi-Layer Support:**
-    -   Apply anchor point adjustments to multiple selected layers simultaneously.
--   **Bounds Calculation:**
-    -   Accurately calculate the bounds of multiple layers for precise anchor point positioning.
--   **New Organized Layout:**
-    - Position Control panel for anchor point positioning buttons
-    - Offset Control panel for precise adjustments
-    - Improved vertical organization for better workflow
+-   Precomposes the selected layer and applies Twixtor Pro with your speed, source frame rate and quality settings.
+-   One click sets the speed to 10, 25, 50 or 75 %, and the panel shows how long the whole clip runs at that speed. The layer itself keeps its length.
+-   Copies the layer's own frame rate into **Source rate** with one click.
+-   The four Quality controls are always visible below Timing, with short values in the fields and full names in the menus.
+-   With several layers selected, applies to all layers with frames, each in its own precomp, or only to the first selected layer if you turn that off. Shows a warning and skips layers referenced directly by `thisComp.layer(...)` expressions in the same composition.
+-   Warns at the top when Twixtor Pro is missing or older than version 5.
 
-### Render Settings Tab
+### Anchor Point
 
--   **Output Module Selection:**
-    -   Choose from a list of available output modules.
-    -   Refresh the list to get the latest output module options.
-    -   Search functionality to quickly find the right output module.
--   **Render Queue Management:**
-    -   Add the current composition to the render queue with a single click.
-    -   Optionally, start rendering automatically after adding to the queue.
--   **File Extension and Filter:**
-    -   Automatically determines file extension and filter based on the selected output format.
--   **User-Friendly Save Dialog:**
-    -   Provides a standard save dialog for specifying the output file location and name.
--   **Settings Location Access:**
-    - Quick access button to open the folder containing output modules settings
-    - Direct access to JSON configuration files
+-   Shows the selection's bounds in a fixed 16:9 box with the nine handles After Effects shows in the viewer, so the section keeps its height when the selection changes. Click a handle to move the anchor point there, or use the arrow keys and Enter.
+-   With several layers, the handles use the combined bounds of all of them.
+-   An X and Y offset is added to the point you pick. Positive X moves right, positive Y moves up.
+-   **Center anchor** puts the anchor point back in the middle of each layer without moving it on screen.
 
-### Setup Tab
+### Render
 
--   **Preset Project Setups:**
-    -   Create default project setups with standard resolutions and folder structures:
-        -   **16:9:**  1920x1080 resolution
-        -   **1:1:**  1080x1080 resolution
-        -   **4:3:** 1600x1080 resolution
-    -   Includes standard folders: Comps, Main Comps, Materials, Clips, Episodes.
--   **Custom Project Setup:**
-    -   Open a dedicated window to create custom project setups.
-    -   Define custom width, height, FPS, duration, number of compositions, and folders.
-    -   Name your compositions and assign them to specific folders.
-    -   Save and load custom presets for future use.
--   **Preset Management:**
-    -   Load and delete saved custom presets.
-    -   Search functionality for finding presets quickly.
--   **Quick access to project presets folder**
-    -   Easy management of saved project configurations
+-   Pick an output module from your templates, with search. The panel remembers the last one you picked.
+-   **Queue** adds the active comp to the render queue with that module and asks where to save the file. It can start rendering right away.
+-   Reload the module list from After Effects and see whether it changed or was already up to date, or open the file where it is saved.
 
-### About Tab
+### Setup
 
--   **Information and Credits:**
-    -   Displays the extension version and author information.
-    -   Provides a brief description of the toolkit's features.
--   **Website Link:**
-    -   Button to visit the author's website for more information, updates, contact, and suggestions. The button is labeled "Visit Website".
+-   **Quick setup:** pick 16:9 (1920×1080), 1:1 (1080×1080) or 4:3 (1440×1080). The panel lists what it will create, five folders (Comps, Main Comps, Materials, Clips, Episodes) and three 1-minute comps at 30 fps, and the button below creates them. Folders that already exist are reused.
+-   **Custom setup** opens inside the panel:
+    -   Width and height, with a button that swaps them and a list of common resolutions.
+    -   Frame rate, and the duration as `h:mm:ss`.
+    -   The comps, each with its name and folder. A counter adds or removes them.
+    -   The project folders, which you can rename, add or remove.
+    -   Saved presets: picking one loads it, the bin deletes it, and the save button next to **Create setup** stores the current settings under a name. A link opens the presets file.
 
 ## Usage
 
-1. **Open Adobe After Effects.**
-2. **Launch the dony Tools Panel:**
-    -   Go to  `Window > Extensions > dony Tools`.
-3. **Flyout Menu:**
-    - Access the panel's flyout menu (typically three horizontal lines) for options to refresh the extension or open documentation.
-4. **Navigate:**
-    - A rail of tools runs down the left edge of the panel. Click any icon to switch tools — every tool is one click from every other. Widen the panel past 480px and the rail opens out to show each tool's name.
-4. **Twixtor Pro:**
-    -   Select a layer in your composition.
-    -   Enter the desired speed percentage in the  `Speed Input`  field.
-    -   Optionally, check `Apply to all selected layers` to enable batch mode.
-    -   Click  `Apply Twixtor Pro`  to precompose the layer(s) and apply the effect.
-5. **Anchor Point:**
-    -   Select one or more layers.
-    -   Click the desired anchor point position button (e.g., top-left, center, bottom-right).
-    -   Optionally, adjust the  `Offset X`  and  `Offset Y`  values.
-    -   Click  `Reset Anchor`  to center the anchor point or  `Reset Offset`  to clear offset values.
-6. **Render Settings:**
-    -   Select an output module from the dropdown list.
-    -   Click  `Refresh`  to update the list if needed.
-    -   Click  `Add to Render Queue`  to add the current composition to the render queue with the selected settings.
-    -   Check  `Auto Render`  to start rendering immediately after adding to the queue.
-7. **Setup:**
-    -   Click a preset button (**16:9, 1:1, or 4:3**) to create a project with default settings.
-    -   Click  `Open Custom Setup`  to create a project with custom settings.
-    -   In the Custom Setup window:
-        -   Enter the desired width, height, FPS, duration, number of compositions, and folders.
-        -   Click  `Save Preset`  to save your settings as a preset.
-        -   Click  `Create Custom Setup`  to create the project.
-8. **About:**
-    -   Click the  `About`  tab to view script information and visit the author's website.
-9. **Tooltips:**
-    -   Hover over any button or interface element to see a detailed description of its function.
-
-## Custom Setup Window
-
-### Features
-
--   **Load Preset:**
-    -   Select a previously saved preset from the dropdown list.
-    -   Search functionality to find presets easily.
-    -   Click  `Load`  to populate the settings fields with the preset values. (Button shows "Loaded" with a check icon temporarily).
-    -   Click the refresh icon button to manually reload presets from the file.
--   **Delete Preset:**
-    -   Select a preset from the dropdown list.
-    -   Click  `Delete`  to permanently remove the preset.
--   **Dimensions:**
-    -   Enter the desired width and height in pixels.
-    -   Select from common resolution presets in the dropdown list with search functionality.
--   **Duration:**
-    -   Set the frames per second (FPS) manually or choose from common FPS presets.
-    -   Search functionality to quickly find specific FPS values.
-    -   Specify the duration in hours, minutes, and seconds.
--   **Compositions:**
-    -   Enter the number of compositions to create.
-    -   Click the `+` button to customize composition names and assign them to specific folders.
--   **Folders:**
-    -   Add and remove folders using the interactive list with `+` and `×` buttons.
--   **Save Preset:**
-    -   Enter a name for your preset.
-    -   Click  `Save Preset`  to save the current settings. A confirmation dialog appears if a preset with the same name already exists.
--   **Actions:**
-    -   Click  `Reset to Default`  to revert all settings to their default values.
-    -   Click  `Create Custom Setup`  to create the project with the specified settings.
+1. Open Adobe After Effects and go to **Window > Extensions > dony Tools**.
+2. Pick a tool in the dock at the bottom, or press 1 to 4.
+3. Select the layers or open the comp the tool should act on. The header confirms what it found.
+4. Adjust the settings and press the tool's main button at the bottom. If it is disabled, the line under it says what is missing.
+5. The panel's flyout menu (the three lines at the top right) refreshes the extension or opens the documentation.
 
 ## Notes
 
