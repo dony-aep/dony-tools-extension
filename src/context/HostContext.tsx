@@ -56,7 +56,8 @@ export function HostContextProvider({ children }: { children: ReactNode }) {
       inFlight.current = false
       if (pending.current) refresh()
     }
-    // No .finally(): the project's lib is ES2015.
+    // Not .finally(): nobody awaits refresh(), so a failed read must be swallowed here
+    // instead of surfacing as an unhandled rejection.
     evalHostScript('getContext()')
       .then((raw) => apply(id, parseHostContext(raw)))
       .then(settle, settle)

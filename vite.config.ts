@@ -58,7 +58,6 @@ export default defineConfig({
     emptyOutDir: true,
     assetsDir: 'assets',
     sourcemap: false,
-    minify: 'esbuild',
     // Same reason as cepClassicScriptTags: no module graph in the browser, so no
     // modulepreload links and a single JS bundle.
     modulePreload: false,
