@@ -8,7 +8,7 @@ dony Tools es un completo kit de herramientas diseñado para Adobe After Effects
 
 ## Versión Actual
 
-**v4.1.1** - Las fuentes cargan con la instalación para todos los usuarios
+**v4.2.0** - Un dock abajo y herramientas que dicen sobre qué van a actuar
 
 Para un historial detallado de todos los cambios, consulta el [Registro de Cambios](CHANGELOG_es.md).
 

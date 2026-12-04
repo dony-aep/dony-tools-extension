@@ -7,6 +7,8 @@ y este proyecto se adhiere al [Versionado Semántico](https://semver.org/lang/es
 
 ## [No publicado]
 
+## [4.2.0] - 2026-12-04
+
 Un diseño nuevo. Las herramientas pasan del rail lateral a un dock abajo, cada una mantiene a
 la vista su botón principal, y el panel dice sobre qué va a actuar antes del clic.
 
@@ -298,7 +300,10 @@ todo lo que sigue se deriva de uno de los dos.
 - Optimización de la cola de renderizado con selección de módulo de salida y renderizado automático.
 - Utilidades de configuración del proyecto con ajustes preestablecidos y personalizados.
 
-[No publicado]: https://github.com/dony-aep/dony-tools-extension/compare/v4.0.0...HEAD
+[No publicado]: https://github.com/dony-aep/dony-tools-extension/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/dony-aep/dony-tools-extension/compare/v4.1.1...v4.2.0
+[4.1.1]: https://github.com/dony-aep/dony-tools-extension/compare/v4.1.0...v4.1.1
+[4.1.0]: https://github.com/dony-aep/dony-tools-extension/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/dony-aep/dony-tools-extension/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/dony-aep/dony-tools-extension/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/dony-aep/dony-tools-extension/compare/v2.0.0...v2.0.1
