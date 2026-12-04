@@ -1576,69 +1576,6 @@ function savePreset(presetName, settings) {
     }
 }
 
-// Función para actualizar la lista de presets en el DropDownList
-function updatePresetList(dropDown) {
-    try {
-        var presets = loadPresets();
-        
-        // Limpiar la lista actual
-        dropDown.removeAll();
-        
-        // Añadir opción por defecto
-        dropDown.add('item', 'Select Preset...');
-        
-        // Añadir presets guardados
-        if (presets) {
-            for (var presetName in presets) {
-                if (presets.hasOwnProperty(presetName)) {
-                    dropDown.add('item', presetName);
-                }
-            }
-        }
-        
-        // Seleccionar la primera opción
-        dropDown.selection = 0;
-        
-    } catch (e) {
-        report("error", "Error updating preset list: " + e.toString());
-    }
-}
-
-// Función para cargar los valores de un preset
-function loadPresetValues(presetName, panel) {
-    try {
-        var presets = loadPresets();
-        if (!presets || !presets[presetName]) return;
-        
-        var settings = presets[presetName];
-        
-        // Actualizar valores en la interfaz
-        panel.dimensionsGroup.widthInput.text = settings.width;
-        panel.dimensionsGroup.heightInput.text = settings.height;
-        panel.durationGroup.fpsGroup.fpsInput.text = settings.fps;
-        
-        // Actualizar FPS en la lista desplegable si coincide con un valor preestablecido
-        var fpsList = panel.durationGroup.fpsGroup.fpsList;
-        fpsList.selection = 0; // Reset selection
-        for (var i = 0; i < fpsList.items.length; i++) {
-            if (fpsList.items[i].text === settings.fps.toString()) {
-                fpsList.selection = i;
-                break;
-            }
-        }
-        
-        panel.durationGroup.timeGroup.hoursInput.text = settings.hours || "0";
-        panel.durationGroup.timeGroup.minutesInput.text = settings.minutes || "0";
-        panel.durationGroup.timeGroup.secondsInput.text = settings.seconds || "0";
-        panel.compsGroup.compsInput.text = settings.numComps;
-        panel.foldersGroup.foldersInput.text = settings.folders.join('\n');
-        panel.savePresetGroup.presetNameInput.text = presetName;
-        
-    } catch (e) {
-        report("error", "Error loading preset values: " + e.toString());
-    }
-}
-
 // Función para eliminar un preset
 function deletePreset(presetName) {
     try {
@@ -1794,8 +1731,6 @@ exports.visitWebsite = visitWebsite;
 exports.createCustomSetup = createCustomSetup;
 exports.loadPresets = loadPresets;
 exports.savePreset = savePreset;
-exports.updatePresetList = updatePresetList;
-exports.loadPresetValues = loadPresetValues;
 exports.deletePreset = deletePreset;
 exports.showPresetsLocation = showPresetsLocation;
 exports.createDefaultSetup = createDefaultSetup;
