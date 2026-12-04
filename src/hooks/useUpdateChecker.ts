@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { isNewer } from '../lib/version'
 
 const GITHUB_OWNER = 'dony-aep'
 const GITHUB_REPO = 'dony-tools-extension'
@@ -19,21 +20,6 @@ export interface UpdateInfo {
 }
 
 type Result = Omit<UpdateInfo, 'recheck'>
-
-/**
- * Compare two semver strings. Returns true if `latest` is newer than `current`.
- */
-function isNewer(current: string, latest: string): boolean {
-  const c = current.replace(/^v/, '').split('.').map(Number)
-  const l = latest.replace(/^v/, '').split('.').map(Number)
-  for (let i = 0; i < Math.max(c.length, l.length); i++) {
-    const cv = c[i] || 0
-    const lv = l[i] || 0
-    if (lv > cv) return true
-    if (lv < cv) return false
-  }
-  return false
-}
 
 const TIMEOUT_MS = 8000
 
